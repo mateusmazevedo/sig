@@ -1,0 +1,25 @@
+# Somente o PostgreSQL 16 do SIG (desenvolvimento local).
+# Mesmos usuarios e base dos testes de integracao (IntegrationTestBase):
+#   sig_owner = dono do esquema (Flyway)  |  sig_app = usuario da aplicacao (sem BYPASSRLS: o RLS vale)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sig-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sig
+      POSTGRES_USER: sig_owner
+      POSTGRES_PASSWORD: sig_owner_pwd
+    ports:
+      - "5432:5432"
+    volumes:
+      - sig-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sig_owner -d sig"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sig-pgdata:

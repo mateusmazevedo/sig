@@ -1,0 +1,20 @@
+# dependencias e builds
+node_modules/
+target/
+dist/
+*.log
+# ambiente local / segredos
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+# IDE / SO / ferramentas locais
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.claude/settings.local.json

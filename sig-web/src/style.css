@@ -1,0 +1,244 @@
+/*
+  Inter (variavel), hospedada no proprio app: so os subconjuntos latin e latin-ext (portugues), ~100 KB no total,
+  entram no cache offline do PWA. font-display: swap evita texto invisivel enquanto a fonte chega.
+*/
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Cores do municipio. useTheme.ts preenche --tema-* (claro) e --tema-dm-* (escuro) com as da prefeitura logada;
+  aqui ficam os padroes. As variaveis --color-* sao as que o Tailwind le (tripla "r g b" para aceitar opacidade)
+  e apontam para o conjunto do modo ativo: a classe `dark` na tag <html> troca TUDO de uma vez.
+  (As variaveis ficam no :root, mas as --color-* sao resolvidas por modo: nunca setadas inline, que venceriam o CSS.)
+*/
+:root {
+  --tema-primary: 30 58 95;
+  --tema-primary-dark: 21 41 67;
+  --tema-primary-light: 232 238 246;
+  --tema-on-primary: 255 255 255;
+  --tema-accent: 217 119 6;
+
+  /* escuro: o azul padrao clareado para contrastar 4,5:1 com slate-900 (ver paraFundoEscuro) */
+  --tema-dm-primary: 120 137 159;
+  --tema-dm-primary-dark: 84 96 111;
+  --tema-dm-primary-light: 31 40 60;
+  --tema-dm-on-primary: 15 23 42;
+  --tema-dm-accent: 217 119 6;
+
+  --color-primary: var(--tema-primary);
+  --color-primary-dark: var(--tema-primary-dark);
+  --color-primary-light: var(--tema-primary-light);
+  --color-on-primary: var(--tema-on-primary);
+  --color-accent: var(--tema-accent);
+  color-scheme: light;
+}
+
+html.dark {
+  --color-primary: var(--tema-dm-primary);
+  --color-primary-dark: var(--tema-dm-primary-dark);
+  --color-primary-light: var(--tema-dm-primary-light);
+  --color-on-primary: var(--tema-dm-on-primary);
+  --color-accent: var(--tema-dm-accent);
+  color-scheme: dark; /* barras de rolagem, campos e menus nativos tambem escurecem */
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    font-family: theme('fontFamily.sans');
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  /* a troca claro/escuro nao pode ser um soco no olho: o fundo e o texto deslizam de uma cor para a outra */
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100;
+    /* fundo SOLIDO e neutro; so uma grade sutil de textura (sem cor, sem desfoque). Fixa: nao rola com a pagina. */
+    --malha: rgb(15 23 42 / 0.045);
+    background-image:
+      linear-gradient(to right, var(--malha) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--malha) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-attachment: fixed;
+    /* numeros com largura fixa: valores, prazos, contadores e horarios se alinham em coluna */
+    font-variant-numeric: tabular-nums;
+  }
+  html.dark body {
+    --malha: rgb(148 163 184 / 0.06);
+  }
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+/*
+  Troca de modo suave em TODA a tela, so durante o clique (useModoCor poe `trocando-modo` no <html> por 350 ms).
+  Nao se poe `transition` em todo elemento o tempo todo: isso deixaria hover e foco lentos.
+  Fica no "no-preference" para nao vencer a regra de movimento reduzido (especificidade maior).
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html.trocando-modo,
+  html.trocando-modo *,
+  html.trocando-modo *::before,
+  html.trocando-modo *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 300ms !important;
+    transition-timing-function: ease !important;
+  }
+}
+
+/*
+  Linguagem visual do SIG. Contraste conferido nos dois modos: titulos slate-900 / slate-100,
+  texto corrido slate-600 / slate-400 (>= 4,5:1), apoio slate-500 / slate-400.
+  Bordas sutis: slate-200 no claro, slate-800 no escuro.
+*/
+@layer components {
+  /* superficie solida padrao: fundo opaco, borda nitida, sem sombra difusa */
+  .cartao {
+    @apply rounded-xl border border-slate-300 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8;
+  }
+
+  /*
+    Paineis (antes "vidro"): hoje SOLIDOS. O nome da classe ficou para nao tocar em todas as telas, mas nao ha
+    mais transparencia nem desfoque: fundo opaco, borda nitida e contrastante nos dois modos.
+  */
+  .vidro {
+    @apply relative border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800;
+  }
+  /* paineis flutuantes (modal, gaveta, menu): sombra mais funda para se destacarem da tela */
+  .vidro-modal {
+    @apply relative border border-slate-300 bg-white shadow-2xl dark:border-slate-600 dark:bg-slate-800;
+  }
+
+  .rotulo-secao {
+    @apply text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400;
+  }
+  /* cabecalho de pagina e de secao: um so jeito de titular as telas */
+  .titulo-pagina {
+    @apply text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl;
+  }
+  .titulo-secao {
+    @apply text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl;
+  }
+  .subtitulo {
+    @apply text-sm leading-relaxed text-slate-600 dark:text-slate-400;
+  }
+  /* pilula de status: uma so forma; a cor vem do tom (neutro, sucesso, alerta, critico, info) */
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset;
+  }
+  .badge-neutro {
+    @apply bg-slate-100 text-slate-700 ring-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-600;
+  }
+  .badge-sucesso {
+    @apply bg-emerald-500/10 text-emerald-800 ring-emerald-600/25 dark:text-emerald-300 dark:ring-emerald-400/25;
+  }
+  .badge-alerta {
+    @apply bg-amber-400/20 text-amber-900 ring-amber-600/30 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30;
+  }
+  .badge-critico {
+    @apply bg-red-500/10 text-red-800 ring-red-600/25 dark:text-red-300 dark:ring-red-400/30;
+  }
+  .badge-info {
+    @apply bg-primary/10 text-primary ring-primary/25 dark:bg-white/10 dark:text-slate-200 dark:ring-white/15;
+  }
+  /* tabelas dos modulos fiscais: cabecalho fixo em caixa-alta, numeros alinhados a direita */
+  .tabela-fiscal {
+    @apply w-full border-collapse text-sm;
+  }
+  .tabela-fiscal th {
+    @apply whitespace-nowrap border-b border-slate-300 bg-slate-100 px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-600 dark:bg-slate-900/60 dark:text-slate-300;
+  }
+  .tabela-fiscal th:first-child, .tabela-fiscal td:first-child {
+    @apply text-left;
+  }
+  .tabela-fiscal td {
+    @apply whitespace-nowrap border-b border-slate-200 px-3 py-2.5 text-right tabular-nums text-slate-800 dark:border-slate-700 dark:text-slate-200;
+  }
+  .tabela-fiscal tbody tr:hover td {
+    @apply bg-slate-50 dark:bg-slate-700/40;
+  }
+  .tabela-fiscal tfoot td {
+    @apply border-t-2 border-slate-400 bg-slate-100 font-semibold text-slate-900 dark:border-slate-500 dark:bg-slate-900/60 dark:text-slate-100;
+  }
+  .campo {
+    @apply block min-h-12 w-full rounded-xl border-0 bg-white px-4 text-base text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 transition
+      placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-primary
+      disabled:opacity-60 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-600 dark:placeholder:text-slate-400 dark:focus:bg-slate-900;
+  }
+  /* botao da MARCA DO MUNICIPIO (dentro do app, com a cor da prefeitura) */
+  .botao-primario {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-contrast
+      shadow-sm transition hover:bg-primary-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* botao da IDENTIDADE DO SIG: Emerald = avanco, "sinal verde" (login, vitrine, CTAs) */
+  .botao-sig {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-sig-emerald px-5 text-base font-semibold text-slate-950
+      shadow-sm transition hover:bg-sig-emerald-claro active:scale-[0.98]
+      focus-visible:outline-sig-emerald-claro disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  }
+  .botao-vidro {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 shadow-sm transition
+      hover:bg-slate-100 active:scale-[0.98] disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+  Tremor do Escudo de Risco: o card bloqueado "quica" de volta quando o gesto de Enfileirar e recusado.
+  Vai no contêiner do gesto (nao no card), para nao disputar a transform inline do arrasto.
+*/
+@keyframes sig-tremor {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-11px); }
+  36% { transform: translateX(9px); }
+  54% { transform: translateX(-6px); }
+  72% { transform: translateX(3px); }
+}
+.sig-tremor {
+  animation: sig-tremor 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Contador do carrinho: pulsa a cada processo enfileirado (o elemento e recriado com uma nova key). */
+@keyframes sig-pulso {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.sig-pulso {
+  animation: sig-pulso 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Itens do lote entram um a um (o resultado da assinatura se revela em sequencia, com atraso por item). */
+@keyframes sig-surgir {
+  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sig-surgir {
+  animation: sig-surgir 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: sig-mvp
+  datasource:
+    # Usuario da aplicacao: NAO pode ser superusuario nem BYPASSRLS (senao o RLS e ignorado).
+    url: ${SIG_DB_URL:jdbc:postgresql://localhost:5432/sig}
+    username: ${SIG_DB_USER:sig_app}
+    password: ${SIG_DB_PASSWORD:}
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+  servlet:
+    multipart:
+      # cargas de planilha (/api/v1/importacao/carga): o servico tambem confere o limite de 5 MB
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jpa:
+    open-in-view: false          # toda consulta ocorre dentro de transacao (e portanto com tenant no banco)
+    hibernate:
+      ddl-auto: none             # o esquema e do Flyway
+    properties:
+      hibernate.default_batch_fetch_size: 50   # carrega perfis de uma pagina de usuarios em poucas consultas
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Migracoes devem rodar com o dono do esquema, nao com o usuario da aplicacao:
+    # spring.flyway.user / spring.flyway.password
+    placeholders:
+      # V3: senha inicial do master. Padrao = BCrypt de "123456" (SO desenvolvimento).
+      # Em qualquer ambiente real defina SIG_BOOTSTRAP_SENHA_HASH antes da primeira subida.
+      bootstrap_senha_hash: ${SIG_BOOTSTRAP_SENHA_HASH:$2a$12$hDs2ylCREffxnbmRlRKYeeRjwYjcJXc.GPFeATMCnt.LI8yC7z0IG}
+      # V4: municipios e prefeitos de TESTE (Rosario e Sao Luis, senha 123456). Padrao true so em desenvolvimento.
+      # Em qualquer ambiente real defina SIG_DADOS_TESTE=false ANTES da primeira subida.
+      dados_teste: ${SIG_DADOS_TESTE:true}
+
+sig:
+  anti-gaveta:
+    # Scanner Preditivo (Pilar 3): cobranca de processo parado. Desligue com SIG_ANTI_GAVETA_ATIVO=false.
+    ativo: ${SIG_ANTI_GAVETA_ATIVO:true}
+    intervalo: PT5M
+    atraso-inicial: PT1M
+    # Entrega ao n8n (relay do outbox). Sem URL, os eventos ficam pendentes e o relay nao gasta tentativas.
+    n8n:
+      url: ${SIG_N8N_WEBHOOK_URL:}
+      token: ${SIG_N8N_TOKEN:}
+      timeout-conexao: PT3S
+      timeout-leitura: PT5S
+  # Gov.br (OAuth + assinatura ICP-Brasil). Desligado ate existirem credenciais de integrador e homologacao.
+  govbr:
+    ativo: ${SIG_GOVBR_ATIVO:false}
+    client-id: ${SIG_GOVBR_CLIENT_ID:}
+    client-secret: ${SIG_GOVBR_CLIENT_SECRET:}
+    url-autorizacao: ${SIG_GOVBR_URL_AUTORIZACAO:}
+    url-token: ${SIG_GOVBR_URL_TOKEN:}
+    url-assinatura: ${SIG_GOVBR_URL_ASSINATURA:}
+    # Um por subdominio: https://{subdominio}.<dominio-base>/api/v1/assinatura/govbr/callback
+    redirect-uri-modelo: ${SIG_GOVBR_REDIRECT_URI_MODELO:}
+    # Cadeia ICP-Brasil confiavel (keystore PKCS#12 com as ancoras). Sem ele, a assinatura falha fechada.
+    truststore: ${SIG_GOVBR_TRUSTSTORE:}
+    truststore-senha: ${SIG_GOVBR_TRUSTSTORE_SENHA:}
+    timeout-leitura: PT10S
+  # Dominio do SIG; "rosario.<dominio-base>" identifica o municipio. Vazio = so o "dominio" do corpo vale.
+  dominio-base: ${SIG_DOMINIO_BASE:}
+  jwt:
+    # Obrigatorio, sem valor padrao: minimo de 32 bytes aleatorios (ex.: openssl rand -base64 48).
+    secret: ${SIG_JWT_SECRET}
+    emissor: sig
+    # 4 h: contorno do MVP para a revogacao tardia de perfis (JWT stateless; sem blacklist/Redis por ora).
+    # Reduz a janela em que um perfil removido ainda vale. Ver UsuarioController.alterarPerfis.
+    expira-em: PT4H
+  seguranca:
+    bcrypt-strength: 12
