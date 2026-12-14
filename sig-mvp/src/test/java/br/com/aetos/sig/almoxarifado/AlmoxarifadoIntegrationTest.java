@@ -76,7 +76,7 @@ class AlmoxarifadoIntegrationTest extends IntegrationTestBase {
         movimentar(TENANT_A, item, "{\"tipo\":\"SAIDA\",\"quantidade\":7,\"secretariaId\":\"" + sec + "\"}")
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("MOVIMENTO_RECUSADO"))
-                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("Saldo insuficiente")));
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("Saldo insuficiente: disponivel 6, solicitado 7")));
     }
 
     @Test
