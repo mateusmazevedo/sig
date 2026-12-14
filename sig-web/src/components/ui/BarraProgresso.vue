@@ -22,7 +22,7 @@ const cor = computed(() => ({
 <template>
   <div class="inline-flex items-center gap-2 align-middle" :title="percentual == null ? rotulo : `${rotulo}: ${Math.round(percentual * 100)}%`">
     <div class="h-1.5 w-20 overflow-hidden bg-slate-200 dark:bg-slate-700" role="img" :aria-label="percentual == null ? `${rotulo}: sem dados` : `${rotulo}: ${Math.round(percentual * 100)}%`">
-      <div v-if="percentual != null" class="h-full transition-[width] duration-500" :class="cor" :style="{ width: montado ? `${percentual * 100}%` : '0%' }" />
+      <div v-if="percentual != null" class="h-full transition-all duration-500" :class="cor" :style="{ width: montado ? `${percentual * 100}%` : '0%' }" />
     </div>
     <span v-if="percentual != null" class="w-10 text-right text-xs tabular-nums text-slate-600 dark:text-slate-400">{{ Math.round(percentual * 100) }}%</span>
   </div>

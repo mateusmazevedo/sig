@@ -138,7 +138,12 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
 
       <DividaAtivaPainel v-if="divida.dados.value" :divida="divida.dados.value" :lancado="dados?.lancadoVsArrecadado ?? null" />
       <section v-else-if="divida.carregando.value" class="cartao mt-10" role="status" aria-live="polite">
-        <p class="text-sm text-slate-600 dark:text-slate-400">Carregando dívida ativa…</p>
+        <span class="sr-only">Carregando dívida ativa…</span>
+        <div class="mt-4 grid gap-3" aria-hidden="true">
+          <div class="h-3 w-1/3 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+          <div class="h-6 w-full animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+          <div class="h-3 w-2/3 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+        </div>
       </section>
       <section v-else-if="divida.erro.value" class="cartao mt-10" role="alert">
         <h2 class="titulo-secao">Dívida ativa indisponível</h2>

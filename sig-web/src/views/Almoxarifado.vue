@@ -154,7 +154,7 @@ onMounted(async () => {
 
     <section v-if="alertas.length" class="cartao entrada border-amber-300 dark:border-amber-700" aria-labelledby="t-alertas" style="--d: 0">
       <h2 id="t-alertas" class="rotulo-secao">Itens abaixo do estoque mínimo</h2>
-      <p class="mt-2 text-3xl font-semibold tabular-nums"><NumeroAnimado :valor="alertas.length" /></p>
+      <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums"><NumeroAnimado :valor="alertas.length" /></p>
       <ul class="mt-3 flex flex-wrap gap-2">
         <li v-for="a in alertas" :key="a.id">
           <button type="button" class="hover-elevar rounded-full border border-slate-300 px-3 py-1 text-xs font-medium dark:border-slate-700" @click="abrir(a)">
@@ -205,6 +205,9 @@ onMounted(async () => {
                 <td class="text-right tabular-nums">{{ fmt(i.estoqueMinimo) }}</td>
                 <td><span class="badge" :class="situacao(i).classe">{{ situacao(i).rotulo }}</span></td>
               </tr>
+              <template v-if="carregando && !itens.length">
+                <tr v-for="n in 4" :key="n" aria-hidden="true"><td colspan="5"><div class="h-4 w-full animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" /></td></tr>
+              </template>
               <tr v-if="!itens.length && !carregando">
                 <td colspan="5" class="py-10 text-center text-sm text-slate-500">Nenhum item cadastrado{{ termo ? ' para essa busca' : '' }}.</td>
               </tr>

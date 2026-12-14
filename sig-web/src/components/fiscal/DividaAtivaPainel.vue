@@ -63,12 +63,12 @@ const inad = computed(() => props.lancado?.inadimplenciaPct ?? null)
       <div class="mt-4 space-y-3">
         <div>
           <div class="flex justify-between text-sm"><span>Lançado</span><span class="tabular-nums font-medium">{{ formatarMoeda(lancado.lancado) }}</span></div>
-          <div class="mt-1 h-3 rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-3 rounded-full bg-slate-500" style="width: 100%" /></div>
+          <div class="mt-1 h-3 rounded-[2px] bg-slate-200 dark:bg-slate-700"><div class="h-3 rounded-[2px] bg-slate-500" style="width: 100%" /></div>
         </div>
         <div>
           <div class="flex justify-between text-sm"><span>Arrecadado</span><span class="tabular-nums font-medium">{{ formatarMoeda(lancado.arrecadado) }}</span></div>
-          <div class="mt-1 h-3 rounded-full bg-slate-200 dark:bg-slate-700">
-            <div class="h-3 rounded-full bg-emerald-500" :style="{ width: `${larguraRelativa(lancado.arrecadado, lancado.lancado)}%` }" />
+          <div class="mt-1 h-3 rounded-[2px] bg-slate-200 dark:bg-slate-700">
+            <div class="h-3 rounded-[2px] bg-emerald-500 transition-all duration-500" :style="{ width: `${larguraRelativa(lancado.arrecadado, lancado.lancado)}%` }" />
           </div>
         </div>
       </div>
@@ -77,7 +77,7 @@ const inad = computed(() => props.lancado?.inadimplenciaPct ?? null)
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <div class="cartao" aria-labelledby="t-faixa">
         <h3 id="t-faixa" class="titulo-secao">Saldo por tempo de atraso</h3>
-        <div class="mt-4 flex h-6 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="img"
+        <div class="mt-4 flex h-6 overflow-hidden rounded-[2px] bg-slate-200 dark:bg-slate-700" role="img"
           :aria-label="`Distribuição do saldo por faixa de atraso: ${divida.porFaixa.map((f) => `${rotuloFaixa(f.chave)} ${formatarPercentual(f.participacaoPct)}`).join(', ')}`">
           <div v-for="f in divida.porFaixa" :key="f.chave" :class="corFaixa(f.chave)" :style="{ width: `${f.participacaoPct}%` }" :title="rotuloFaixa(f.chave)" />
         </div>
@@ -101,8 +101,8 @@ const inad = computed(() => props.lancado?.inadimplenciaPct ?? null)
                 · recuperação {{ formatarPercentual(divida.porTributo.find((t) => t.chave === l.tributo)?.recuperacaoPct ?? 0) }}
               </span>
             </div>
-            <div class="mt-1 h-4 rounded-full bg-slate-200 dark:bg-slate-700" :style="{ width: `${larguraRelativa(divida.porTributo.find((t) => t.chave === l.tributo)?.saldoAberto ?? 0, maiorTributo)}%` }">
-              <div class="flex h-4 overflow-hidden rounded-full">
+            <div class="mt-1 h-4 rounded-[2px] bg-slate-200 dark:bg-slate-700" :style="{ width: `${larguraRelativa(divida.porTributo.find((t) => t.chave === l.tributo)?.saldoAberto ?? 0, maiorTributo)}%` }">
+              <div class="flex h-4 overflow-hidden rounded-[2px]">
                 <div v-for="f in l.faixas" :key="f.valor" :class="f.barra" :style="{ width: `${f.pct}%` }" :title="`${f.rotulo}: ${formatarMoedaCompacta(f.saldo)}`" />
               </div>
             </div>
@@ -126,8 +126,8 @@ const inad = computed(() => props.lancado?.inadimplenciaPct ?? null)
             <span class="font-medium">{{ b.chave }}</span>
             <span class="tabular-nums text-slate-700 dark:text-slate-300">{{ formatarMoedaCompacta(b.saldoAberto) }} · {{ formatarPercentual(b.participacaoPct) }}</span>
           </div>
-          <div class="mt-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700">
-            <div class="h-2.5 rounded-full bg-primary" :style="{ width: `${larguraRelativa(b.saldoAberto, maiorBairro)}%` }" />
+          <div class="mt-1 h-2.5 rounded-[2px] bg-slate-200 dark:bg-slate-700">
+            <div class="h-2.5 rounded-[2px] bg-primary" :style="{ width: `${larguraRelativa(b.saldoAberto, maiorBairro)}%` }" />
           </div>
         </li>
       </ul>

@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative flex min-h-dvh flex-col md:flex-row">
     <!-- barra fina so no celular: abre a gaveta -->
-    <header class="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 dark:border-slate-800 bg-white px-3 pt-[env(safe-area-inset-top)] text-slate-900 dark:text-slate-100 md:hidden">
+    <header class="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-white px-3 pt-[env(safe-area-inset-top)] text-slate-900 dark:text-slate-100 md:hidden">
       <button type="button" class="flex h-10 w-10 items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Abrir menu" aria-controls="menu-principal" :aria-expanded="aberto" @click="aberto = true">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </button>
@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
       :class="{ 'translate-x-0': aberto }"
       aria-label="Navegação principal"
     >
-      <RouterLink :to="inicio" class="flex h-16 items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 pt-[env(safe-area-inset-top)]" aria-label="SIG: ir para a página inicial">
+      <RouterLink :to="inicio" class="flex h-16 items-center gap-3 border-b border-slate-200/80 dark:border-slate-800/80 px-4 pt-[env(safe-area-inset-top)]" aria-label="SIG: ir para a página inicial">
         <img :src="`${base}logo.svg`" alt="" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" />
         <span class="min-w-0">
           <span class="block text-base font-extrabold leading-none tracking-[0.08em] text-slate-900 dark:text-white">SIG</span>
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
             <li v-for="l in g.itens" :key="l.nome">
               <RouterLink
                 :to="l.to"
-                class="flex h-8 items-center gap-3 border-l-2 border-transparent px-4 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+                class="flex h-8 items-center gap-3 border-l-2 border-transparent px-4 text-sm transition-all duration-150 text-slate-600 dark:text-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 :class="ativo(String(l.to.name)) ? '!border-slate-900 bg-slate-100 font-semibold !text-slate-900 dark:!border-slate-100 dark:bg-slate-800 dark:!text-white' : ''"
                 :aria-current="ativo(String(l.to.name)) ? 'page' : undefined"
               >
@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
         </div>
       </nav>
 
-      <div class="border-t border-slate-200 dark:border-slate-800 p-3">
+      <div class="border-t border-slate-200/80 dark:border-slate-800/80 p-3">
         <p class="flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wider" :class="conectado ? 'text-emerald-400' : 'text-amber-400'" role="status" aria-live="polite">
           <span class="relative flex h-2 w-2" aria-hidden="true">
             <span v-if="conectado" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />

@@ -6,9 +6,9 @@ defineEmits<{ tentar: [] }>()
 
 <template>
   <section v-if="carregando" class="cartao mt-6" role="status" aria-live="polite">
-    <p class="text-sm text-slate-600 dark:text-slate-400">Carregando dados fiscais…</p>
+    <p class="sr-only">Carregando dados fiscais…</p>
     <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-hidden="true">
-      <div v-for="n in 4" :key="n" class="h-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />
+      <div v-for="n in 4" :key="n" class="cartao h-24 animate-pulse !p-4"><div class="h-3 w-1/2 rounded-[2px] bg-slate-200 dark:bg-slate-700" /><div class="mt-4 h-7 w-3/4 rounded-[2px] bg-slate-200 dark:bg-slate-700" /></div>
     </div>
   </section>
   <section v-else-if="erro" class="cartao mt-6" role="alert">

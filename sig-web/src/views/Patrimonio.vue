@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import NumeroAnimado from '@/components/ui/NumeroAnimado.vue'
+import Kpi from '@/components/ui/Kpi.vue'
 import { useAuthStore } from '@/stores/authStore'
 import { PAPEIS_PATRIMONIO_OPERAR } from '@/router/papeis'
 import { api } from '@/services/api'
@@ -138,14 +138,8 @@ onMounted(async () => {
     </header>
 
     <section class="grid gap-4 sm:grid-cols-2" aria-label="Números do patrimônio">
-      <div class="cartao entrada" style="--d: 0">
-        <p class="rotulo-secao">Bens em uso</p>
-        <p class="mt-2 text-3xl font-semibold tabular-nums"><NumeroAnimado :valor="emUso.length" /></p>
-      </div>
-      <div class="cartao entrada" style="--d: 1">
-        <p class="rotulo-secao">Valor de aquisição em uso</p>
-        <p class="mt-2 text-3xl font-semibold tabular-nums"><NumeroAnimado :valor="valorEmUso" :formato="(n) => formatarMoeda(n)" /></p>
-      </div>
+      <Kpi rotulo="Bens em uso" :valor="emUso.length" style="--d: 0" class="entrada" />
+      <Kpi rotulo="Valor de aquisição em uso" :valor="valorEmUso" :formato="(n) => formatarMoeda(n)" style="--d: 1" class="entrada" />
     </section>
 
     <section v-if="novo" class="cartao entrada" aria-labelledby="t-novo" style="--d: 0">
@@ -198,6 +192,9 @@ onMounted(async () => {
                 <td class="text-right tabular-nums">{{ formatarMoeda(b.valorAquisicao) }}</td>
                 <td><span class="badge" :class="b.situacao === 'EM_USO' ? 'badge-sucesso' : 'badge-neutro'">{{ b.situacao === 'EM_USO' ? 'Em uso' : 'Baixado' }}</span></td>
               </tr>
+              <template v-if="carregando && !bens.length">
+                <tr v-for="n in 4" :key="n" aria-hidden="true"><td colspan="5"><div class="h-4 w-full animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" /></td></tr>
+              </template>
               <tr v-if="!bens.length && !carregando">
                 <td colspan="5" class="py-10 text-center text-sm text-slate-500">Nenhum bem encontrado.</td>
               </tr>

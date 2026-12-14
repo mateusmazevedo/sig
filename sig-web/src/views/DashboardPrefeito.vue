@@ -153,7 +153,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
           <span class="h-2 w-2 rounded-full" :class="online ? 'bg-emerald-600' : 'bg-orange-600'" aria-hidden="true" />
           <template v-if="!online">Sem internet. Mostrando os últimos dados salvos neste aparelho.</template>
           <template v-else-if="ultimaAtualizacao">Atualizado às {{ formatarHora(ultimaAtualizacao) }}</template>
-          <template v-else>Carregando o painel…</template>
+          <template v-else><span class="h-2.5 w-40 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" aria-label="Carregando o painel" role="status" /></template>
         </p>
       </header>
 
@@ -284,17 +284,17 @@ function abrirFaixa(dias: 30 | 60 | 90) {
             </div>
 
             <dl class="mt-6 grid gap-3 sm:grid-cols-2">
-              <div class="border-t border-slate-300 pt-3 dark:border-slate-700">
-                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Limite legal</dt>
-                <dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.limitePct" :formato="(n) => formatarPercentual(n)" /></dd>
+              <div class="rounded-lg border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-950/50">
+                <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Limite legal</dt>
+                <dd class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.limitePct" :formato="(n) => formatarPercentual(n)" /></dd>
               </div>
-              <div class="border-t border-slate-300 pt-3 dark:border-slate-700">
-                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Despesa em 12 meses</dt>
-                <dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.despesaPessoal12m" :formato="(n) => formatarMoedaCompacta(n)" /></dd>
+              <div class="rounded-lg border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-950/50">
+                <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Despesa em 12 meses</dt>
+                <dd class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.despesaPessoal12m" :formato="(n) => formatarMoedaCompacta(n)" /></dd>
               </div>
               <div
                 v-if="folgaReais !== null"
-                class="border border-l-4 p-4 sm:col-span-2"
+                class="rounded-lg border border-l-4 p-4 sm:col-span-2"
                 :class="folgaReais < 0 ? 'border-slate-300 border-l-red-700 dark:border-slate-700 dark:border-l-red-500' : 'border-slate-300 border-l-slate-500 dark:border-slate-700'"
               >
                 <dt
@@ -304,7 +304,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
                   {{ folgaReais < 0 ? 'Acima do limite em' : 'Folga até o limite' }}
                 </dt>
                 <dd
-                  class="mt-1 text-2xl font-semibold tabular-nums"
+                  class="mt-2 text-3xl font-semibold tracking-tight tabular-nums"
                   :class="folgaReais < 0 ? 'text-red-950 dark:text-red-100' : 'text-slate-900 dark:text-slate-100'"
                 >
                   {{ formatarMoeda(Math.abs(folgaReais)) }}
