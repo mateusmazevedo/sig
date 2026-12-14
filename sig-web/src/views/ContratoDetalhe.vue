@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import BotaoExportarPdf from '@/components/ui/BotaoExportarPdf.vue'
-import BotaoVoltar from '@/components/ui/BotaoVoltar.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { buscarContrato, listarAditivos } from '@/services/contratosService'
@@ -68,8 +67,7 @@ const tomVencimentoAtual = computed(() => {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-5xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-8 sm:px-6 sm:pt-10 lg:px-8">
-      <BotaoVoltar :para="{ name: 'contratos' }" rotulo="Voltar para contratos" />
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-4 sm:px-6">
 
       <div v-if="carregando" class="mt-6 space-y-4" aria-busy="true">
         <div class="h-28 animate-pulse rounded-2xl bg-slate-50 ring-1 ring-inset ring-slate-200  dark:bg-slate-900 dark:ring-slate-600" />

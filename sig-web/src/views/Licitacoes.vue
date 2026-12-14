@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import CabecalhoModulo from '@/components/fiscal/CabecalhoModulo.vue'
 import EstadoModulo from '@/components/fiscal/EstadoModulo.vue'
+import BarraProgresso from '@/components/ui/BarraProgresso.vue'
+import PontoStatus from '@/components/ui/PontoStatus.vue'
 import IndicadorFiscal from '@/components/fiscal/IndicadorFiscal.vue'
 import { useModuloFiscal } from '@/composables/useModuloFiscal'
 import { useAuthStore } from '@/stores/authStore'
@@ -15,9 +17,13 @@ const { dados, carregando, erro, vazio, carregar } = useModuloFiscal(buscarLicit
 const podeGerir = computed(() => auth.temAlgumPapel('PREFEITO', 'SECRETARIO', 'GESTOR_CONTRATO'))
 
 const colunas = computed(() => agruparPorEtapa(dados.value?.itens ?? []))
+/** Quanto do ciclo da Lei 14.133 a compra ja percorreu (DFD = 1/7 ... homologacao = 7/7). */
+const fracaoDoCiclo = (e: EtapaLicitacao) => (ETAPAS_ORDEM.indexOf(e) + 1) / ETAPAS_ORDEM.length
 const resumoEtapa = (e: EtapaLicitacao) => dados.value?.etapas.find((x) => x.etapa === e)
 const concluidas = computed(() => (dados.value?.itens ?? []).filter((i) => i.situacao === 'CONCLUIDA'))
 
+const visao = ref<'tabela' | 'quadro'>('tabela')
+const emAndamento = computed(() => (dados.value?.itens ?? []).filter((i) => i.situacao === 'EM_ANDAMENTO'))
 const trabalhando = ref<string | null>(null)
 const aviso = ref('')
 async function avancar(i: LicitacaoItem) {
@@ -50,7 +56,7 @@ async function criar() {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
       <CabecalhoModulo
         rotulo="Ciclo de compras"
         titulo="Licitações"
@@ -107,7 +113,38 @@ async function criar() {
           </ul>
         </section>
 
-        <section class="mt-6" aria-label="Quadro por etapa">
+        <div class="mt-6 flex items-center justify-between">
+          <h2 class="titulo-secao">Compras em andamento ({{ emAndamento.length }})</h2>
+          <div class="flex border border-slate-400 dark:border-slate-600" role="group" aria-label="Visão">
+            <button type="button" class="px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="visao === 'tabela' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-700 dark:text-slate-300'" :aria-pressed="visao === 'tabela'" @click="visao = 'tabela'">Tabela</button>
+            <button type="button" class="px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="visao === 'quadro' ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-700 dark:text-slate-300'" :aria-pressed="visao === 'quadro'" @click="visao = 'quadro'">Quadro</button>
+          </div>
+        </div>
+
+        <div v-if="visao === 'tabela'" class="mt-2 overflow-x-auto border border-slate-300 dark:border-slate-700">
+          <table class="tabela-fiscal tabela-texto" aria-label="Compras em andamento">
+            <thead>
+              <tr><th>Número</th><th>Objeto</th><th>Modalidade</th><th>Etapa</th><th>Ciclo</th><th>Dias</th><th>Situação</th><th>Secretaria</th><th>Estimado</th><th v-if="podeGerir">Ação</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="i in emAndamento" :key="i.id">
+                <td class="font-mono text-xs text-slate-700 dark:text-slate-300">{{ i.numero }}</td>
+                <td class="max-w-xs truncate !text-left">{{ i.objeto }}</td>
+                <td class="!text-left">{{ rotuloModalidade(i.modalidade) }}</td>
+                <td class="!text-left">{{ i.etapaRotulo }}</td>
+                <td class="!text-left"><BarraProgresso :valor="fracaoDoCiclo(i.etapa)" :tom="i.travada ? 'critico' : 'neutro'" :rotulo="`Ciclo da compra ${i.numero}`" /></td>
+                <td>{{ i.diasNaEtapa ?? '—' }}</td>
+                <td class="!text-left"><PontoStatus :tom="i.travada ? 'travado' : 'andamento'" :texto="i.travada ? 'Travada' : 'No prazo'" /></td>
+                <td class="!text-left">{{ i.secretariaNome ?? '—' }}</td>
+                <td>{{ formatarMoeda(i.valorEstimado) }}</td>
+                <td v-if="podeGerir"><button type="button" class="font-semibold text-primary hover:underline disabled:opacity-40" :disabled="trabalhando === i.id" @click="avancar(i)">{{ i.etapa === 'HOMOLOGACAO' ? 'Homologar' : 'Avançar' }}</button></td>
+              </tr>
+              <tr v-if="!emAndamento.length"><td colspan="10" class="!text-left text-slate-500">Nenhuma compra em andamento.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section v-else class="mt-3" aria-label="Quadro por etapa">
           <div class="flex gap-3 overflow-x-auto pb-3">
             <div v-for="etapa in ETAPAS_ORDEM" :key="etapa" class="w-72 shrink-0">
               <div class="cartao !p-4">

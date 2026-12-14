@@ -24,10 +24,13 @@ import java.util.UUID;
 public class AuditoriaService {
 
     public static final String DESPACHO = "DESPACHO";
+    public static final String ENCAMINHAMENTO = "ENCAMINHAMENTO";
     public static final String ASSINATURA_LOTE_CRIADO = "ASSINATURA_LOTE_CRIADO";
     public static final String ASSINATURA_LOTE_AUTORIZADO = "ASSINATURA_LOTE_AUTORIZADO";
     public static final String CARGA_ARQUIVO = "CARGA_ARQUIVO";
     public static final String DOSSIE_TCE = "DOSSIE_TCE";
+    public static final String ASSINATURA_ICP_BRASIL = "ASSINATURA_ICP_BRASIL";
+    public static final String ASSINATURA_FALHOU = "ASSINATURA_FALHOU";
 
     static final int DETALHE_MAX = 500;
 

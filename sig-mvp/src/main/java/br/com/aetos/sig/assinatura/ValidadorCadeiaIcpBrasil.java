@@ -66,14 +66,16 @@ public class ValidadorCadeiaIcpBrasil {
     /**
      * @param pacotePkcs7 bytes DER do SignedData devolvido pelo Gov.br
      * @param conteudo    conteudo assinado, quando a assinatura e destacada; null se o pacote traz o conteudo
+     * @return o certificado do signatario (ja verificado), para o registro de auditoria
      */
-    public void validar(byte[] pacotePkcs7, byte[] conteudo) {
+    public X509Certificate validar(byte[] pacotePkcs7, byte[] conteudo) {
         if (!propriedades.icpConfigurado()) {
             throw new GovBrNaoConfiguradoException("Cadeia ICP-Brasil nao configurada (SIG_GOVBR_TRUSTSTORE)");
         }
         CMSSignedData assinado = lerPacote(pacotePkcs7, conteudo);
         X509Certificate assinante = verificarAssinatura(assinado);
         verificarCadeia(assinante, certificadosDo(assinado));
+        return assinante;
     }
 
     private static CMSSignedData lerPacote(byte[] pacote, byte[] conteudo) {

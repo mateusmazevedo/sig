@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BotaoVoltar from '@/components/ui/BotaoVoltar.vue'
 import { computed, onMounted, ref } from 'vue'
 import { buscarCargas, enviarCarga } from '@/services/importacaoService'
 import { useAuthStore } from '@/stores/authStore'
@@ -79,8 +78,7 @@ onMounted(carregarHistorico)
 </script>
 
 <template>
-  <main class="relative mx-auto w-full max-w-4xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-8 sm:px-6 sm:pt-10 lg:px-8">
-  <BotaoVoltar />
+  <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-4 sm:px-6">
   <div class="mt-6">
     <p class="rotulo-secao">Carga de dados</p>
     <h1 class="mt-2 titulo-pagina">Importação de planilhas</h1>
@@ -90,7 +88,7 @@ onMounted(carregarHistorico)
     </p>
   </div>
 
-  <section class="mt-8 grid gap-6 rounded-2xl border border-slate-300 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900" aria-labelledby="titulo-envio">
+  <section class="mt-8 grid gap-6 rounded-2xl border border-slate-300 bg-white p-6 sm:p-8 dark:border-slate-700 dark:bg-slate-900" aria-labelledby="titulo-envio">
     <h2 id="titulo-envio" class="sr-only">Enviar planilha</h2>
     <div class="grid gap-5 sm:grid-cols-2">
       <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -156,7 +154,7 @@ onMounted(carregarHistorico)
       <button
         type="button"
         class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold transition"
-        :class="podeEnviar ? 'bg-primary text-primary-contrast shadow-md hover:bg-primary-dark active:scale-[0.98]' : 'cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500'"
+        :class="podeEnviar ? 'bg-primary text-primary-contrast hover:bg-primary-dark active:scale-[0.98]' : 'cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500'"
         :disabled="!podeEnviar" :aria-busy="processando" @click="enviar">
         {{ processando ? 'Processando...' : 'Importar planilha' }}
       </button>

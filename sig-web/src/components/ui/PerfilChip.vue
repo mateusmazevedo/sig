@@ -28,7 +28,7 @@ const texto = computed(() => props.rotulo ?? info.value.rotulo)
     :aria-pressed="selecionado"
     :disabled="desabilitado"
     :title="dica ?? info.descricao"
-    class="group inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-not-allowed"
+    class="group inline-flex min-h-10 items-center gap-2 rounded-sm px-3.5 text-sm font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-not-allowed"
     :class="[
       selecionado
         ? [info.selecionado, 'shadow-sm']

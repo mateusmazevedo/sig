@@ -18,11 +18,11 @@ const carrinho = useCarrinhoAssinatura()
     >
       <button
         type="button"
-        class="vidro-modal mx-auto flex w-full max-w-md items-center gap-4 rounded-2xl p-3 pl-3 text-left shadow-2xl shadow-black/40 transition hover:brightness-110 active:scale-[0.99]"
+        class="vidro-modal mx-auto flex w-full max-w-md items-center gap-4 rounded-2xl p-3 pl-3 text-left shadow-black/40 transition hover:brightness-110 active:scale-[0.99]"
         :aria-label="`Revisar o lote: ${carrinho.quantidade} processos, total ${formatarMoeda(carrinho.total)}`"
         @click="emit('abrir')"
       >
-        <span class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1351b4] shadow-lg shadow-[#1351b4]/40 ring-1 ring-inset ring-white/20">
+        <span class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1351b4] shadow-lg/40 ring-1 ring-inset ring-white/20">
           <!-- a key nova a cada mudanca faz o numero pulsar -->
           <span :key="carrinho.quantidade" class="sig-pulso text-lg font-bold tabular-nums text-white">{{ carrinho.quantidade }}</span>
         </span>
@@ -36,7 +36,7 @@ const carrinho = useCarrinhoAssinatura()
           </span>
         </span>
 
-        <span class="shrink-0 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-brilho-emerald">
+        <span class="shrink-0 rounded-sm bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950">
           Revisar
         </span>
       </button>

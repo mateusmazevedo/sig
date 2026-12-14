@@ -6,6 +6,7 @@ import RiscoParalisacao from '@/components/RiscoParalisacao.vue'
 import CartaoAntiGaveta from '@/components/painel/CartaoAntiGaveta.vue'
 import CartaoVolumeDespachos from '@/components/painel/CartaoVolumeDespachos.vue'
 import BotaoExportarPdf from '@/components/ui/BotaoExportarPdf.vue'
+import NumeroAnimado from '@/components/ui/NumeroAnimado.vue'
 import { buscarFilaDespacho } from '@/services/despachoService'
 import { buscarProjecaoFiscal, buscarRadarContratos, ROTA_BRIEFING } from '@/services/painelService'
 import { acaoDoRadar, BADGE_PRIORIDADE, BADGE_RISCO, CAIXA_RISCO, posicoesDaBarra, porGravidade, ROTULO_PRIORIDADE, ROTULO_RISCO, seloMinimo, seloPessoal } from '@/utils/termometro'
@@ -95,14 +96,14 @@ function abrirFaixa(dias: 30 | 60 | 90) {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+1rem)] sm:px-6 sm:pt-8 lg:px-8">
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+1rem)] sm:px-6 sm:pt-8 lg:px-8">
       <!-- ============ cabecalho: marca + saudacao ============ -->
       <header
-        class="relative isolate overflow-clip rounded-xl border border-primary-dark bg-primary p-5 text-primary-contrast dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 sm:p-8"
+        class="relative border-b-2 border-slate-900 pb-5 text-slate-900 dark:border-slate-200 dark:text-slate-100"
       >
         <div class="flex flex-wrap items-center gap-x-4 gap-y-4">
           <div class="flex min-w-0 basis-full items-center gap-4 sm:flex-1 sm:basis-0">
-          <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5 sm:h-16 sm:w-16 dark:ring-slate-600">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-slate-300 bg-white sm:h-16 sm:w-16 dark:border-slate-600">
             <img
               v-if="tema?.brasaoUrl && !brasaoFalhou"
               :src="tema.brasaoUrl"
@@ -114,8 +115,8 @@ function abrirFaixa(dias: 30 | 60 | 90) {
           </div>
 
           <div class="min-w-0 flex-1">
-            <p class="truncate text-xs font-semibold uppercase tracking-[0.16em] opacity-80">{{ tema?.nome ?? 'Prefeitura' }}</p>
-            <h1 class="mt-1 text-2xl font-semibold sm:truncate sm:text-3xl">
+            <p class="truncate text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ tema?.nome ?? 'Prefeitura' }}</p>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:truncate">
               {{ saudacao }}<template v-if="auth.primeiroNome">, {{ auth.primeiroNome }}</template>
             </h1>
           </div>
@@ -148,16 +149,16 @@ function abrirFaixa(dias: 30 | 60 | 90) {
           </div>
         </div>
 
-        <p class="mt-5 flex items-center gap-2 text-sm opacity-90">
-          <span class="h-2 w-2 rounded-full" :class="online ? 'bg-emerald-300' : 'bg-amber-300'" aria-hidden="true" />
+        <p class="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <span class="h-2 w-2 rounded-full" :class="online ? 'bg-emerald-600' : 'bg-orange-600'" aria-hidden="true" />
           <template v-if="!online">Sem internet. Mostrando os últimos dados salvos neste aparelho.</template>
           <template v-else-if="ultimaAtualizacao">Atualizado às {{ formatarHora(ultimaAtualizacao) }}</template>
-          <template v-else>Carregando o painel…</template>
+          <template v-else><span class="h-2.5 w-40 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" aria-label="Carregando o painel" role="status" /></template>
         </p>
       </header>
 
       <!-- ============ ações pendentes: onde o gestor decide ============ -->
-      <section aria-labelledby="titulo-acoes" class="cartao mt-6 !p-0">
+      <section aria-labelledby="titulo-acoes" class="cartao entrada mt-6 !p-0" style="--d: 0">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 px-5 py-4 dark:border-slate-700">
           <div>
             <p class="rotulo-secao">Sua mesa</p>
@@ -169,16 +170,16 @@ function abrirFaixa(dias: 30 | 60 | 90) {
         </div>
 
         <div v-if="carregandoFila" class="space-y-3 p-5" aria-busy="true">
-          <div class="h-16 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-900" />
+          <div class="h-16 animate-pulse rounded-sm bg-slate-100 dark:bg-slate-900" />
         </div>
         <p v-else-if="erroFila" class="p-5 text-sm text-slate-700 dark:text-slate-300">Não foi possível carregar as ações pendentes.</p>
-        <p v-else-if="acoesPendentes.length === 0" class="p-5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+        <p v-else-if="acoesPendentes.length === 0" class="p-5 text-sm font-medium text-emerald-800 dark:text-slate-300">
           Nenhuma ação pendente. Quando um processo chegar à sua mesa, ele aparece aqui.
         </p>
         <ul v-else class="divide-y divide-slate-200 dark:divide-slate-700">
-          <li v-for="a in acoesPendentes" :key="a.chave" class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <li v-for="a in acoesPendentes" :key="a.chave" class="hover-elevar flex flex-wrap items-center justify-between gap-4 px-5 py-4">
             <div class="flex min-w-0 items-center gap-4">
-              <span class="flex h-12 min-w-12 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-2 text-2xl font-semibold tabular-nums text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-50">{{ a.quantidade }}</span>
+              <span class="flex h-12 min-w-12 items-center justify-center rounded-sm border border-slate-300 bg-slate-50 px-2 text-2xl font-semibold tabular-nums text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-50"><NumeroAnimado :valor="a.quantidade" /></span>
               <div class="min-w-0">
                 <p class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ a.quantidade === 1 ? a.singular : a.plural }}</p>
                 <p v-if="a.atrasados > 0" class="mt-0.5"><span class="badge badge-critico">{{ a.atrasados }} com prazo vencido</span></p>
@@ -232,7 +233,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
 
       <div class="mt-6 grid gap-6 lg:grid-cols-5">
         <!-- ============ LRF ============ -->
-        <section aria-labelledby="titulo-lrf" class="cartao lg:col-span-3">
+        <section aria-labelledby="titulo-lrf" class="cartao entrada lg:col-span-3" style="--d: 1">
           <p class="rotulo-secao">Lei de Responsabilidade Fiscal</p>
           <h2 id="titulo-lrf" class="mt-2 titulo-secao">Despesa com pessoal</h2>
           <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -241,11 +242,11 @@ function abrirFaixa(dias: 30 | 60 | 90) {
           </p>
 
           <div v-if="carregando && !lrf" class="mt-6" aria-busy="true">
-            <div class="mx-auto h-48 w-full max-w-sm animate-pulse rounded-xl bg-slate-50 ring-1 ring-inset ring-slate-200  dark:bg-slate-900 dark:ring-slate-600" />
+            <div class="mx-auto h-48 w-full max-w-sm animate-pulse bg-slate-100 dark:bg-slate-800" />
           </div>
 
-          <div v-else-if="semLrf" class="mt-6 flex flex-col items-center rounded-xl bg-slate-50 px-6 py-10 text-center ring-1 ring-inset ring-slate-900/[0.04] dark:bg-slate-900 dark:ring-white/5">
-            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <div v-else-if="semLrf" class="mt-6 flex flex-col items-center border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700">
+            <span class="flex h-10 w-10 items-center justify-center text-primary">
               <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 19V9m6 10V5m6 14v-7m4 7H2" />
               </svg>
@@ -254,7 +255,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
             <p class="mt-1 max-w-xs text-sm text-slate-600 dark:text-slate-400">Assim que a primeira apuração do município for lançada, o limite e a folga aparecem aqui.</p>
           </div>
 
-          <div v-else-if="erroLrf" class="mt-6 rounded-xl bg-slate-50 p-6 text-center dark:bg-slate-900">
+          <div v-else-if="erroLrf" class="mt-6 border border-slate-300 p-6 text-center dark:border-slate-700">
             <p class="text-sm text-slate-700 dark:text-slate-300">Não foi possível carregar o indicador da LRF.</p>
             <button type="button" class="mt-2 min-h-11 rounded-lg px-4 text-sm font-semibold text-primary underline" @click="carregar()">
               Tentar novamente
@@ -271,7 +272,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
               />
             </div>
 
-            <div v-if="projecao?.pessoal" class="mt-4 rounded-xl p-4 ring-1 ring-inset" :class="CAIXA_RISCO[projecao.pessoal.risco]" role="status">
+            <div v-if="projecao?.pessoal" class="mt-4 border border-l-4 p-4" :class="CAIXA_RISCO[projecao.pessoal.risco]" role="status">
               <p class="flex flex-wrap items-center gap-2">
                 <span class="badge" :class="BADGE_RISCO[projecao.pessoal.risco]">{{ ROTULO_RISCO[projecao.pessoal.risco] }}</span>
                 <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ seloPessoal(projecao.pessoal) }}</span>
@@ -283,18 +284,18 @@ function abrirFaixa(dias: 30 | 60 | 90) {
             </div>
 
             <dl class="mt-6 grid gap-3 sm:grid-cols-2">
-              <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-900/[0.04] dark:bg-slate-900 dark:ring-white/5">
-                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Limite legal</dt>
-                <dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ formatarPercentual(lrf.limitePct) }}</dd>
+              <div class="rounded-lg border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-950/50">
+                <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Limite legal</dt>
+                <dd class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.limitePct" :formato="(n) => formatarPercentual(n)" /></dd>
               </div>
-              <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-900/[0.04] dark:bg-slate-900 dark:ring-white/5">
-                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Despesa em 12 meses</dt>
-                <dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ formatarMoedaCompacta(lrf.despesaPessoal12m) }}</dd>
+              <div class="rounded-lg border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-950/50">
+                <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Despesa em 12 meses</dt>
+                <dd class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.despesaPessoal12m" :formato="(n) => formatarMoedaCompacta(n)" /></dd>
               </div>
               <div
                 v-if="folgaReais !== null"
-                class="rounded-xl p-4 ring-1 ring-inset sm:col-span-2"
-                :class="folgaReais < 0 ? 'bg-red-50 ring-red-200 dark:bg-red-500/10 dark:ring-red-500/30' : 'bg-slate-50 ring-slate-900/[0.04] dark:bg-slate-900 dark:ring-white/5'"
+                class="rounded-lg border border-l-4 p-4 sm:col-span-2"
+                :class="folgaReais < 0 ? 'border-slate-300 border-l-red-700 dark:border-slate-700 dark:border-l-red-500' : 'border-slate-300 border-l-slate-500 dark:border-slate-700'"
               >
                 <dt
                   class="text-xs font-medium uppercase tracking-wide"
@@ -303,7 +304,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
                   {{ folgaReais < 0 ? 'Acima do limite em' : 'Folga até o limite' }}
                 </dt>
                 <dd
-                  class="mt-1 text-2xl font-semibold tabular-nums"
+                  class="mt-2 text-3xl font-semibold tracking-tight tabular-nums"
                   :class="folgaReais < 0 ? 'text-red-950 dark:text-red-100' : 'text-slate-900 dark:text-slate-100'"
                 >
                   {{ formatarMoeda(Math.abs(folgaReais)) }}
@@ -326,10 +327,10 @@ function abrirFaixa(dias: 30 | 60 | 90) {
           <RouterLink
             v-if="auth.temAlgumPapel('ADMIN_LOCAL', 'MASTER')"
             :to="{ name: 'acessos' }"
-            class="vidro group flex min-h-16 items-center justify-between gap-3 rounded-2xl p-5 transition hover:bg-white dark:hover:bg-slate-700"
+            class="vidro group flex min-h-16 items-center justify-between gap-3 p-5 transition hover:bg-white dark:hover:bg-slate-700"
           >
             <span class="flex items-center gap-4">
-              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span class="flex h-10 w-10 items-center justify-center border border-slate-300 text-primary dark:border-slate-600">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="9" cy="8" r="3.5" />
                   <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 11l1.8 1.8L22 9.5" />
@@ -348,11 +349,11 @@ function abrirFaixa(dias: 30 | 60 | 90) {
       </div>
 
       <!-- ============ minimos constitucionais: quanto falta ate dezembro ============ -->
-      <section v-if="minimos.length" aria-labelledby="titulo-minimos" class="cartao mt-6">
+      <section v-if="minimos.length" aria-labelledby="titulo-minimos" class="cartao entrada mt-6" style="--d: 2">
         <p class="rotulo-secao">Mínimos constitucionais</p>
         <h2 id="titulo-minimos" class="mt-2 titulo-secao">Ensino e saúde até dezembro</h2>
         <div class="mt-4 grid gap-4 md:grid-cols-2">
-          <article v-for="m in minimos" :key="m.area" class="rounded-xl p-4 ring-1 ring-inset" :class="CAIXA_RISCO[m.risco]">
+          <article v-for="m in minimos" :key="m.area" class="border border-l-4 p-4" :class="CAIXA_RISCO[m.risco]">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ m.area }}</h3>
@@ -361,11 +362,11 @@ function abrirFaixa(dias: 30 | 60 | 90) {
               <span class="badge" :class="BADGE_RISCO[m.risco]">{{ seloMinimo(m) }}</span>
             </div>
             <div
-              class="relative mt-4 h-3 rounded-full bg-slate-200 dark:bg-slate-700"
+              class="relative mt-4 h-2 bg-slate-200 dark:bg-slate-700"
               role="img"
               :aria-label="`${m.area}: ${formatarPercentual(m.aplicadoPct)} aplicados para um mínimo de ${formatarPercentual(m.minimoPct)}`"
             >
-              <div class="h-full rounded-full" :class="m.situacao === 'A_CUMPRIR' ? 'bg-amber-600' : 'bg-emerald-600'" :style="{ width: posicoesDaBarra(m.minimoPct, m.aplicadoPct).aplicado + '%' }" />
+              <div class="h-full" :class="m.situacao === 'A_CUMPRIR' ? 'bg-orange-600' : 'bg-slate-700 dark:bg-slate-300'" :style="{ width: posicoesDaBarra(m.minimoPct, m.aplicadoPct).aplicado + '%' }" />
               <div class="absolute -top-1 h-5 w-0.5 bg-slate-900 dark:bg-slate-100" :style="{ left: posicoesDaBarra(m.minimoPct, m.aplicadoPct).minimo + '%' }" aria-hidden="true" />
             </div>
             <p class="mt-1.5 flex justify-between text-xs tabular-nums text-slate-600 dark:text-slate-400">

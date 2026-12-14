@@ -92,7 +92,7 @@ const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios
         <li v-for="f in faixas" :key="f.dias">
           <button
             type="button"
-            class="flex min-h-28 w-full flex-col justify-between rounded-xl p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+            class="flex min-h-28 w-full flex-col justify-between rounded-xl p-3.5 text-left transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
             :class="f.classes"
             :aria-label="`${f.quantidade} ${plural(f.quantidade, 'contrato vence', 'contratos vencem')} em ${f.titulo.toLowerCase()}`"
             @click="emit('abrir', f.dias)"
@@ -104,7 +104,7 @@ const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios
         </li>
       </ul>
 
-      <p v-if="total === 0 && vencidos === 0" class="mt-3 text-center text-sm text-green-800 dark:text-green-300">
+      <p v-if="total === 0 && vencidos === 0" class="mt-3 text-center text-sm text-slate-700 dark:text-slate-300">
         Nenhum contrato em risco nos próximos 90 dias.
       </p>
     </template>

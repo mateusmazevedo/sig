@@ -40,20 +40,33 @@ public class GovBrEstadoOAuth {
         this.clock = clock;
     }
 
+    /** O que o state carrega: o municipio (escolhe o redirect_uri) e, se houver, o lote de assinatura da sessao. */
+    public record Estado(String subdominio, java.util.UUID loteId) {}
+
     public String gerar(String subdominio) {
+        return gerar(subdominio, null);
+    }
+
+    /** State amarrado a um lote: o retorno do Gov.br so consolida ESTE lote. */
+    public String gerar(String subdominio, java.util.UUID loteId) {
         if (!DominioResolver.valido(subdominio)) {
             throw new IllegalArgumentException("subdominio invalido para o estado OAuth");
         }
         byte[] nonce = new byte[16];
         ALEATORIO.nextBytes(nonce);
         long expiraEm = clock.instant().plus(VALIDADE).getEpochSecond();
-        String payload = subdominio + "|" + expiraEm + "|" + CODIFICADOR.encodeToString(nonce);
+        String payload = subdominio + "|" + expiraEm + "|" + CODIFICADOR.encodeToString(nonce) + (loteId == null ? "" : "|" + loteId);
         String corpo = CODIFICADOR.encodeToString(payload.getBytes(StandardCharsets.UTF_8));
         return corpo + "." + assinar(corpo);
     }
 
     /** @return o subdominio do municipio a que o estado pertence; 403 se o estado nao for confiavel ou tiver vencido */
     public String validarEDevolverSubdominio(String estado) {
+        return validar(estado).subdominio();
+    }
+
+    /** Igual a {@link #validarEDevolverSubdominio}, devolvendo tambem o lote a que o estado esta amarrado (ou null). */
+    public Estado validar(String estado) {
         if (estado == null || estado.isBlank()) {
             throw estadoInvalido();
         }
@@ -74,8 +87,8 @@ public class GovBrEstadoOAuth {
         } catch (IllegalArgumentException e) {
             throw estadoInvalido();
         }
-        String[] partes = payload.split("\\|", 3);
-        if (partes.length != 3 || !DominioResolver.valido(partes[0])) {
+        String[] partes = payload.split("\\|", 4);
+        if (partes.length < 3 || !DominioResolver.valido(partes[0])) {
             throw estadoInvalido();
         }
         long expiraEm;
@@ -87,7 +100,15 @@ public class GovBrEstadoOAuth {
         if (clock.instant().getEpochSecond() > expiraEm) {
             throw new AccessDeniedException("estado OAuth vencido; inicie a autorizacao novamente");
         }
-        return partes[0];
+        java.util.UUID lote = null;
+        if (partes.length == 4) {
+            try {
+                lote = java.util.UUID.fromString(partes[3]);
+            } catch (IllegalArgumentException e) {
+                throw estadoInvalido();
+            }
+        }
+        return new Estado(partes[0], lote);
     }
 
     private String assinar(String corpo) {

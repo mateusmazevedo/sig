@@ -40,8 +40,8 @@ export interface EstiloNivel {
 }
 
 export const ESTILO_NIVEL: Record<NivelLrf, EstiloNivel> = {
-  ok: { rotulo: 'Dentro do limite', cor: '#16a34a', corEscuro: '#4ade80', selo: 'bg-green-100 dark:bg-green-500/20 text-green-900 dark:text-green-200' },
-  alerta: { rotulo: 'Alerta: acima de 90% do limite', cor: '#eab308', corEscuro: '#facc15', selo: 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-900 dark:text-yellow-200' },
-  prudencial: { rotulo: 'Limite prudencial', cor: '#f97316', corEscuro: '#fb923c', selo: 'bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-200' },
-  excedido: { rotulo: 'Limite excedido', cor: '#dc2626', corEscuro: '#f87171', selo: 'bg-red-100 dark:bg-red-500/20 text-red-900 dark:text-red-200' },
+  ok: { rotulo: 'Dentro do limite', cor: '#3b6350', corEscuro: '#6e9680', selo: 'text-slate-800 dark:text-slate-200' },
+  alerta: { rotulo: 'Alerta: acima de 90% do limite', cor: '#b7791f', corEscuro: '#d69e2e', selo: 'text-slate-800 dark:text-slate-200' },
+  prudencial: { rotulo: 'Limite prudencial', cor: '#c2570c', corEscuro: '#ea7a2a', selo: 'text-slate-800 dark:text-slate-200' },
+  excedido: { rotulo: 'Limite excedido', cor: '#b91c1c', corEscuro: '#ef6b6b', selo: 'text-slate-800 dark:text-slate-200' },
 }

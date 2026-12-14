@@ -20,8 +20,8 @@ const ESTILO: Record<TipoNotificacao, { caixa: string; icone: string; caminho: s
     caminho: 'M12 9v4M12 17h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
   },
   info: {
-    caixa: 'ring-sky-200/80 dark:ring-sky-500/30',
-    icone: 'bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400',
+    caixa: 'ring-slate-200/80 dark:ring-slate-500/30',
+    icone: 'bg-slate-100 dark:bg-slate-500/20 text-slate-600 dark:text-slate-400',
     caminho: 'M12 11v5M12 7.5h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
   },
 }

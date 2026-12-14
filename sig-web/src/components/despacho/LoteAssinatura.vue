@@ -191,7 +191,7 @@ function fechar() {
             <button
               v-if="fase === 'revisao'"
               type="button"
-              class="-mr-1 flex min-h-9 items-center rounded-lg px-2 text-xs font-medium text-slate-500 transition hover:bg-slate-900/5 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-rose-300"
+              class="-mr-1 flex min-h-9 items-center rounded-lg px-2 text-xs font-medium text-slate-500 transition hover:bg-slate-900/5 hover:text-red-600 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-red-300"
               :aria-label="`Remover ${item.numero} do lote`"
               @click="carrinho.remover(item.processoId)"
             >
@@ -227,11 +227,11 @@ function fechar() {
       <article
         v-for="(r, i) in recusados"
         :key="r.processoId"
-        class="sig-surgir rounded-2xl border border-rose-500/30 bg-rose-500/[0.06] p-4"
+        class="sig-surgir rounded-2xl border border-red-500/30 bg-red-500/[0.06] p-4"
         :style="{ animationDelay: `${i * 120}ms` }"
       >
         <p class="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">{{ r.numero }}</p>
-        <p class="mt-1 text-sm font-semibold text-rose-700 dark:text-rose-300">{{ motivoDe(r.motivo).titulo }}</p>
+        <p class="mt-1 text-sm font-semibold text-red-700 dark:text-red-300">{{ motivoDe(r.motivo).titulo }}</p>
         <p class="mt-1 text-sm text-slate-700 dark:text-slate-300">{{ motivoDe(r.motivo).descricao }}</p>
         <p v-if="motivoDe(r.motivo).protetor" class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
           {{ motivoDe(r.motivo).protetor }}
@@ -271,7 +271,7 @@ function fechar() {
           <li
             v-for="(item, i) in ejetados"
             :key="item.processoId"
-            class="sig-surgir rounded-2xl border border-amber-400/50 bg-amber-400/[0.08] p-4 shadow-lg shadow-amber-500/10"
+            class="sig-surgir rounded-2xl border border-amber-400/50 bg-amber-400/[0.08] p-4"
             :style="{ animationDelay: `${(assinados.length + i) * 120}ms` }"
           >
             <p class="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">{{ item.numero }}</p>
@@ -294,7 +294,7 @@ function fechar() {
       <button
         v-if="fase === 'revisao' || fase === 'falha'"
         type="button"
-        class="flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#1351b4] px-5 text-base font-semibold text-white shadow-lg shadow-[#1351b4]/40 ring-1 ring-inset ring-white/20 transition hover:bg-[#0c3f96] active:scale-[0.98] focus-visible:outline-[#5b8fe0] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+        class="flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#1351b4] px-5 text-base font-semibold text-white shadow-lg/40 ring-1 ring-inset ring-white/20 transition hover:bg-[#0c3f96] active:scale-[0.98] focus-visible:outline-[#5b8fe0] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
         :disabled="carrinho.quantidade === 0"
         @click="assinar"
       >

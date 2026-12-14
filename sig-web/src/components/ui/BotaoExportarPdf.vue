@@ -19,8 +19,10 @@ const props = withDefaults(
     destaque?: boolean
     /** escudo: acao de auditoria (Dossie TCE) em vez do icone padrao de download. */
     icone?: 'download' | 'escudo'
+    /** compacto: botao de barra de ferramentas (icone + texto pequeno). */
+    compacto?: boolean
   }>(),
-  { rotulo: 'Exportar PDF', nomePadrao: 'relatorio.pdf', desabilitado: false, destaque: false, icone: 'download', params: undefined },
+  { rotulo: 'Exportar PDF', nomePadrao: 'relatorio.pdf', desabilitado: false, destaque: false, icone: 'download', compacto: false, params: undefined },
 )
 
 const baixando = ref(false)
@@ -43,9 +45,9 @@ async function baixar() {
   <button
     type="button"
     class="shrink-0"
-    :class="destaque ? 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-black/10 transition hover:bg-slate-100 active:scale-[0.98] disabled:opacity-60' : 'botao-vidro'"
+    :class="compacto ? 'btn-tool' : destaque ? 'botao-primario' : 'botao-vidro'"
     :disabled="desabilitado || baixando" :aria-busy="baixando" @click="baixar">
-    <svg class="h-4 w-4 shrink-0" :class="destaque ? 'text-slate-700' : 'text-slate-500 dark:text-slate-400'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="h-4 w-4 shrink-0" :class="destaque ? '' : 'text-slate-500 dark:text-slate-400'" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <template v-if="icone === 'escudo'">
         <path d="M10 2.5 4 4.8v4.6c0 3.7 2.4 6.7 6 8.1 3.6-1.4 6-4.4 6-8.1V4.8L10 2.5Z" />
         <path d="m7.5 10 1.8 1.8L12.8 8" />

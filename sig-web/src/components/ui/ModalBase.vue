@@ -29,7 +29,7 @@ function cliqueNoFundo() {
     <Transition name="modal">
       <div v-if="aberto" class="fixed inset-0 z-40 flex items-end justify-center p-0 sm:items-center sm:p-6">
         <!-- fundo: escurece e desfoca a pagina (efeito de vidro) -->
-        <div class="modal-fundo absolute inset-0 bg-slate-950/50 backdrop-blur-sm" aria-hidden="true" @click="cliqueNoFundo" />
+        <div class="modal-fundo absolute inset-0 bg-slate-950/50" aria-hidden="true" @click="cliqueNoFundo" />
 
         <div
           ref="painel"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AbasFinancas from '@/components/fiscal/AbasFinancas.vue'
 import { computed } from 'vue'
 import CabecalhoModulo from '@/components/fiscal/CabecalhoModulo.vue'
 import EstadoModulo from '@/components/fiscal/EstadoModulo.vue'
@@ -33,7 +34,8 @@ function ritmo(pago: number, dotacao: number): { rotulo: string; classe: string 
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
+      <AbasFinancas />
       <CabecalhoModulo
         rotulo="Módulo fiscal"
         titulo="Execução Orçamentária"

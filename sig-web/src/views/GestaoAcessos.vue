@@ -108,10 +108,8 @@ async function aoTrocarSenha() {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <!-- brilho decorativo nas cores do municipio -->
-    <div class="pointer-events-none absolute -top-40 left-1/2 h-96 w-[48rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
 
-    <main class="relative mx-auto max-w-6xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-10 sm:px-6 sm:pt-14">
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-4 sm:px-6 sm:pt-14">
       <!-- senha provisoria: lembrete -->
       <div
         v-if="auth.deveTrocarSenha"
@@ -178,7 +176,7 @@ async function aoTrocarSenha() {
                 :key="f.valor"
                 type="button"
                 class="min-h-9 rounded-lg px-3.5 text-sm font-medium transition"
-                :class="u.filtro.value === f.valor ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'"
+                :class="u.filtro.value === f.valor ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'"
                 :aria-pressed="u.filtro.value === f.valor"
                 @click="u.definirFiltro(f.valor)"
               >
@@ -222,7 +220,7 @@ async function aoTrocarSenha() {
           descricao="Convide a primeira pessoa do município. Ela receberá uma senha provisória para entrar."
         >
           <template #acao>
-            <button type="button" class="min-h-12 rounded-xl bg-gradient-to-b from-primary to-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-md shadow-primary/25 transition hover:brightness-110" @click="abrirNovo">
+            <button type="button" class="min-h-12 rounded-xl bg-primary hover:bg-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-primary/25 transition hover:brightness-110" @click="abrirNovo">
               Criar o primeiro usuário
             </button>
           </template>

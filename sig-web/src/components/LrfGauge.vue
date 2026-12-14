@@ -103,7 +103,7 @@ const descricao = computed(
       <VChart :option="option" autoresize class="h-full w-full" />
     </div>
     <span
-      class="-mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
+      class="-mt-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
       :class="estilo.selo"
     >
       <span class="h-2.5 w-2.5 rounded-full" :style="{ backgroundColor: corAtual }" aria-hidden="true" />

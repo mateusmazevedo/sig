@@ -21,7 +21,7 @@ useDialogo(toRef(props, 'aberto'), painel, () => emit('fechar'), () => props.per
     <Transition name="lateral">
       <div v-if="aberto" class="fixed inset-0 z-40">
         <div
-          class="lateral-fundo absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          class="lateral-fundo absolute inset-0 bg-slate-950/50"
           aria-hidden="true"
           @click="!persistente && emit('fechar')"
         />

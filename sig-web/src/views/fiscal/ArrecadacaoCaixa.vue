@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import AbasFinancas from '@/components/fiscal/AbasFinancas.vue'
 import { computed } from 'vue'
 import CabecalhoModulo from '@/components/fiscal/CabecalhoModulo.vue'
+import BarraProgresso from '@/components/ui/BarraProgresso.vue'
 import EstadoModulo from '@/components/fiscal/EstadoModulo.vue'
 import DividaAtivaPainel from '@/components/fiscal/DividaAtivaPainel.vue'
 import IndicadorFiscal from '@/components/fiscal/IndicadorFiscal.vue'
@@ -41,7 +43,8 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
+      <AbasFinancas />
       <CabecalhoModulo
         rotulo="Módulo fiscal"
         titulo="Arrecadação & Caixa"
@@ -93,10 +96,8 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
                 <td>{{ formatarMoedaCompacta(r.previsaoAnual) }}</td>
                 <td>{{ formatarMoedaCompacta(r.metaMes) }}</td>
                 <td>{{ formatarMoeda(r.arrecadadoMes) }}</td>
-                <td>
-                  <span class="badge" :class="pct(r.arrecadadoMes, r.metaMes) >= 100 ? 'badge-sucesso' : pct(r.arrecadadoMes, r.metaMes) >= 95 ? 'badge-alerta' : 'badge-critico'">
-                    {{ formatarPercentual(pct(r.arrecadadoMes, r.metaMes)) }}
-                  </span>
+                <td class="!text-left">
+                  <BarraProgresso :valor="pct(r.arrecadadoMes, r.metaMes) / 100" :tom="pct(r.arrecadadoMes, r.metaMes) >= 95 ? 'neutro' : pct(r.arrecadadoMes, r.metaMes) >= 80 ? 'alerta' : 'critico'" :rotulo="`Meta do mês de ${r.fonte}`" />
                 </td>
                 <td>{{ formatarMoeda(r.acumulado) }}</td>
                 <td>{{ formatarPercentual(pct(r.acumulado, r.previsaoAnual)) }}</td>
@@ -137,7 +138,12 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
 
       <DividaAtivaPainel v-if="divida.dados.value" :divida="divida.dados.value" :lancado="dados?.lancadoVsArrecadado ?? null" />
       <section v-else-if="divida.carregando.value" class="cartao mt-10" role="status" aria-live="polite">
-        <p class="text-sm text-slate-600 dark:text-slate-400">Carregando dívida ativa…</p>
+        <span class="sr-only">Carregando dívida ativa…</span>
+        <div class="mt-4 grid gap-3" aria-hidden="true">
+          <div class="h-3 w-1/3 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+          <div class="h-6 w-full animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+          <div class="h-3 w-2/3 animate-pulse rounded-[2px] bg-slate-200 dark:bg-slate-700" />
+        </div>
       </section>
       <section v-else-if="divida.erro.value" class="cartao mt-10" role="alert">
         <h2 class="titulo-secao">Dívida ativa indisponível</h2>

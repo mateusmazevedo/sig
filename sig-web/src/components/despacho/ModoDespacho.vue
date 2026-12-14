@@ -257,7 +257,7 @@ onUnmounted(() => {
   <div class="relative flex min-h-dvh flex-col overflow-x-clip">
     <!-- com a barra do carrinho aberta, o miolo reserva o espaco dela: os botoes nunca ficam por baixo -->
     <main
-      class="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 lg:max-w-7xl lg:px-8 lg:pt-3"
+      class="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 lg:max-w-none lg:px-8 lg:pt-3"
       :style="{ paddingBottom: carrinho.quantidade > 0 ? 'calc(env(safe-area-inset-bottom) + 7.5rem)' : 'calc(env(safe-area-inset-bottom) + 2rem)' }"
     >
       <p v-if="tema?.nome" class="mb-4 text-center lg:mb-2 text-xs font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -376,7 +376,7 @@ onUnmounted(() => {
       <p
         v-if="mensagem"
         role="status"
-        class="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4.75rem)] z-40 mx-auto max-w-md rounded-2xl px-4 py-3 text-center text-sm font-medium shadow-xl ring-1 ring-inset "
+        class="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4.75rem)] z-40 mx-auto max-w-md rounded-2xl px-4 py-3 text-center text-sm font-medium ring-1 ring-inset "
         :class="{
           'bg-emerald-500/90 text-slate-950 ring-white/30': mensagem.tipo === 'ok',
           'bg-amber-400/95 text-slate-950 ring-white/30': mensagem.tipo === 'aviso',
@@ -392,8 +392,8 @@ onUnmounted(() => {
     <LoteAssinatura :aberto="loteAberto" @fechar="loteAberto = false" />
 
     <!-- Devolucao: motivo obrigatorio -->
-    <div v-if="modalAberto && atual" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-4 backdrop-blur-sm sm:items-center" @keydown.esc="modalAberto = false">
-      <form class="vidro-modal w-full max-w-md rounded-3xl p-6 shadow-2xl" @submit.prevent="confirmarDevolucao">
+    <div v-if="modalAberto && atual" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-4 sm:items-center" @keydown.esc="modalAberto = false">
+      <form class="vidro-modal w-full max-w-md rounded-3xl p-6" @submit.prevent="confirmarDevolucao">
         <h2 class="titulo-secao">Devolver processo {{ atual.numero }}</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Diga o que falta. O motivo fica registrado no histórico do processo.</p>
         <label for="motivo-devolucao" class="mt-5 block text-sm font-medium text-slate-700 dark:text-slate-300">Motivo</label>

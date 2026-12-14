@@ -66,7 +66,7 @@ const botao =
           :class="[
             botao,
             'hidden sm:flex',
-            p === pagina ? 'bg-primary text-primary-contrast shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+            p === pagina ? 'bg-primary text-primary-contrast' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
           ]"
           :disabled="desabilitado"
           :aria-current="p === pagina ? 'page' : undefined"

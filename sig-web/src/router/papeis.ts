@@ -20,6 +20,16 @@ export const PAPEIS_ADMIN: Papel[] = ['ADMIN_LOCAL', 'PREFEITO', 'MASTER']
 /** Modulos fiscais e financeiros (arrecadacao, execucao orcamentaria, folha): gestao e quem fiscaliza o dinheiro. */
 export const PAPEIS_FISCAL: Papel[] = ['PREFEITO', 'SECRETARIO', 'CONTROLE_INTERNO', 'FINANCEIRO']
 
+/** Almoxarifado: ler (todos da gestao e financas) e operar (entrada e saida). */
+export const PAPEIS_ALMOX_LER: Papel[] = ['PREFEITO', 'SECRETARIO', 'GESTOR_CONTRATO', 'FINANCEIRO', 'CONTROLE_INTERNO', 'ADMIN_LOCAL', 'MASTER']
+export const PAPEIS_ALMOX_OPERAR: Papel[] = ['GESTOR_CONTRATO', 'FINANCEIRO', 'ADMIN_LOCAL', 'MASTER']
+
+/** Patrimonio: ler igual ao almoxarifado; cadastrar, transferir e baixar so financas e administracao. */
+export const PAPEIS_PATRIMONIO_OPERAR: Papel[] = ['FINANCEIRO', 'ADMIN_LOCAL', 'MASTER']
+
+/** Folha por servidor (salario nominal): restrita. Dado pessoal, so Prefeito e Controle Interno (e o master). */
+export const PAPEIS_FOLHA_SERVIDOR: Papel[] = ['PREFEITO', 'CONTROLE_INTERNO', 'MASTER']
+
 /** Arrecadacao e do municipio inteiro: o secretario (restrito a sua secretaria) nao a enxerga. */
 export const PAPEIS_ARRECADACAO: Papel[] = ['PREFEITO', 'CONTROLE_INTERNO', 'FINANCEIRO']
 

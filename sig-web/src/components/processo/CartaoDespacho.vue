@@ -22,21 +22,21 @@ const props = defineProps<{
 const SEMAFORO: Record<NivelRisco, { rotulo: string; faixa: string; anel: string; ponto: string; texto: string }> = {
   VERDE: {
     rotulo: 'Sem alertas',
-    faixa: 'from-emerald-400/20 to-transparent',
+    faixa: 'from-emerald-600 to-emerald-600',
     anel: 'ring-emerald-400/30',
     ponto: 'bg-emerald-400',
     texto: 'text-emerald-600 dark:text-emerald-300',
   },
   AMARELO: {
     rotulo: 'Atenção',
-    faixa: 'from-amber-400/20 to-transparent',
+    faixa: 'from-orange-600 to-orange-600',
     anel: 'ring-amber-400/40',
     ponto: 'bg-amber-400',
     texto: 'text-amber-700 dark:text-amber-300',
   },
   VERMELHO: {
     rotulo: 'Bloqueio do Escudo',
-    faixa: 'from-red-500/25 to-transparent',
+    faixa: 'from-red-700 to-red-700',
     anel: 'ring-red-500/50',
     ponto: 'bg-red-500',
     texto: 'text-red-600 dark:text-red-400',
@@ -81,19 +81,19 @@ const estiloTinta = computed(() => ({
 
 <template>
   <article
-    class="vidro-modal relative mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-3xl p-6 shadow-2xl shadow-black/30 sm:p-7"
+    class="vidro-modal relative mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-3xl p-6 shadow-black/30 sm:p-7"
     :style="estiloCartao"
     :aria-label="`Processo ${item.numero}: ${item.assunto}`"
   >
     <!-- Faixa do semaforo: o estado do Escudo de Risco e a primeira coisa que se ve -->
     <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b"
+      class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-b"
       :class="semaforo.faixa"
       aria-hidden="true"
     />
 
     <div class="relative flex items-center justify-between gap-3">
-      <span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-slate-900/10 dark:bg-slate-950/60 dark:ring-slate-600" :class="semaforo.texto">
+      <span class="inline-flex items-center gap-2 rounded-sm bg-white px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-slate-900/10 dark:bg-slate-950/60 dark:ring-slate-600" :class="semaforo.texto">
         <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
           <span v-if="item.risco.nivel !== 'VERDE'" class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" :class="semaforo.ponto" />
           <span class="relative inline-flex h-2.5 w-2.5 rounded-full" :class="semaforo.ponto" />
@@ -140,7 +140,7 @@ const estiloTinta = computed(() => ({
     <!-- Tinta do gesto: a cor do lado para onde o card esta indo, que cresce com a distancia -->
     <div
       class="pointer-events-none absolute inset-0 rounded-3xl"
-      :class="progresso >= 0 ? (bloqueadoDireita ? 'bg-red-500' : 'bg-emerald-500') : 'bg-rose-500'"
+      :class="progresso >= 0 ? (bloqueadoDireita ? 'bg-red-500' : 'bg-emerald-500') : 'bg-red-500'"
       :style="estiloTinta"
       aria-hidden="true"
     />
@@ -148,7 +148,7 @@ const estiloTinta = computed(() => ({
     <!-- Selo ENFILEIRAR (direita, canto superior esquerdo) -->
     <div
       v-if="!bloqueadoDireita"
-      class="pointer-events-none absolute left-5 top-14 rounded-2xl border-4 border-emerald-400 bg-slate-950/40 px-4 py-2 text-2xl font-black tracking-widest text-emerald-300 backdrop-blur-sm"
+      class="pointer-events-none absolute left-5 top-14 rounded-2xl border-4 border-emerald-400 bg-slate-950/40 px-4 py-2 text-2xl font-black tracking-widest text-emerald-300"
       :style="estiloSelo(forcaDireita)"
       aria-hidden="true"
     >
@@ -158,7 +158,7 @@ const estiloTinta = computed(() => ({
     <!-- Selo de bloqueio (direita, Escudo de Risco vermelho): o borrachao aparece no lugar do ENFILEIRAR -->
     <div
       v-else
-      class="pointer-events-none absolute left-4 right-4 top-14 flex items-center justify-center gap-2 rounded-2xl border-4 border-red-500 bg-slate-950/60 px-4 py-2 text-center text-lg font-black tracking-wide text-red-300 backdrop-blur-sm"
+      class="pointer-events-none absolute left-4 right-4 top-14 flex items-center justify-center gap-2 rounded-2xl border-4 border-red-500 bg-slate-950/60 px-4 py-2 text-center text-lg font-black tracking-wide text-red-300"
       :style="estiloSelo(forcaDireita)"
       aria-hidden="true"
     >
@@ -170,8 +170,8 @@ const estiloTinta = computed(() => ({
 
     <!-- Selo DEVOLVER (esquerda, canto superior direito) -->
     <div
-      class="pointer-events-none absolute right-5 top-14 rounded-2xl border-4 px-4 py-2 text-2xl font-black tracking-widest backdrop-blur-sm"
-      :class="bloqueadoEsquerda ? 'border-slate-400 bg-slate-950/50 text-slate-300' : 'border-rose-400 bg-slate-950/40 text-rose-300'"
+      class="pointer-events-none absolute right-5 top-14 rounded-2xl border-4 px-4 py-2 text-2xl font-black tracking-widest"
+      :class="bloqueadoEsquerda ? 'border-slate-400 bg-slate-950/50 text-slate-300' : 'border-red-400 bg-slate-950/40 text-red-300'"
       :style="estiloSelo(forcaEsquerda)"
       aria-hidden="true"
     >

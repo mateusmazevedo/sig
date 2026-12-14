@@ -24,7 +24,7 @@ const emit = defineEmits<{ 'update:modelValue': [valor: boolean] }>()
     @click="emit('update:modelValue', !modelValue)"
   >
     <span
-      class="pointer-events-none inline-flex h-5 w-5 transform items-center justify-center rounded-full bg-white shadow-md ring-1 ring-black/5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+      class="pointer-events-none inline-flex h-5 w-5 transform items-center justify-center rounded-full bg-white ring-1 ring-black/5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
       :class="modelValue ? 'translate-x-6' : 'translate-x-1'"
     >
       <svg v-if="loading" class="h-3 w-3 animate-spin text-slate-500" viewBox="0 0 24 24" fill="none" aria-hidden="true">

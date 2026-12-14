@@ -66,6 +66,7 @@ RLS = policy `tenant_isolation` (`USING` e `WITH CHECK` por `app.tenant_id`), co
 | `auditoria_log` | sim (`FORCE`) | **SELECT, INSERT** (V17): trilha append-only. Trigger `fn_auditoria_imutavel` recusa UPDATE/DELETE até para o dono; sem TRUNCATE para `sig_app`. Gravada em despacho, assinatura em lote, carga de arquivo e emissão do Dossiê TCE |
 | `licitacao` | sim (`FORCE`) | **SELECT, INSERT, UPDATE** (V18): ciclo de compras (Lei 14.133). Etapa e situação mudam por UPDATE; compra nunca é apagada. Sem DELETE nem TRUNCATE |
 | `licitacao_etapa` | sim (`FORCE`) | **SELECT, INSERT, UPDATE** (V18): histórico de passagens por etapa (UPDATE só para fechar `saiu_em`). Base do tempo médio e dos gargalos. Sem DELETE nem TRUNCATE |
+| `processo_anexo` | sim (`FORCE`) | **SELECT, INSERT** (V19): arquivos anexados ao processo (`bytea` + SHA-256 calculado no servidor). Imutável: sem UPDATE, DELETE nem TRUNCATE; correção é um novo anexo. O envio entra na `auditoria_log` (`ANEXO_ENVIADO`) |
 | `simulacao_cenario` | sim (`FORCE`) | **SELECT, INSERT** (V18): cenários guardados do Simulador (premissas + resumo). O cálculo do simulador roda em transação somente-leitura e não grava nada; só “guardar” insere aqui. Sem UPDATE, DELETE nem TRUNCATE |
 | `secretaria` | sim (`FORCE`) | **SELECT, INSERT, UPDATE** (V15). Sem DELETE: secretaria desativa (`ativo`), não some |
 | `importacao_carga` | sim (`FORCE`) | **SELECT, INSERT** (V15). Trilha imutável de cada planilha (quem, quando, hash SHA-256, linhas) |

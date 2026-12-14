@@ -148,7 +148,7 @@ function tomDoContrato(c: ContratoItem) {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-5xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-4 sm:px-6">
       <p class="rotulo-secao">Contratos</p>
       <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div class="min-w-0">
@@ -194,7 +194,7 @@ function tomDoContrato(c: ContratoItem) {
             :key="o.rotulo"
             type="button"
             class="rounded-lg px-3 py-1.5 text-sm font-medium transition"
-            :class="status === o.valor ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-slate-50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'"
+            :class="status === o.valor ? 'bg-white text-slate-900 dark:bg-white/15 dark:text-slate-50' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'"
             :aria-pressed="status === o.valor"
             @click="escolherStatus(o.valor)"
           >

@@ -51,7 +51,7 @@ async function enviar() {
 }
 
 const campo =
-  'mt-1.5 block min-h-12 w-full rounded-xl border-0 bg-white dark:bg-slate-800/70 px-3.5 text-base text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-inset focus:ring-2 focus:ring-inset focus:ring-primary'
+  'mt-1.5 block min-h-12 w-full rounded-xl border-0 bg-white dark:bg-slate-800/70 px-3.5 text-base text-slate-900 dark:text-slate-100 ring-1 ring-inset focus:ring-2 focus:ring-inset focus:ring-primary'
 const tipo = computed(() => (mostrar.value ? 'text' : 'password'))
 </script>
 
@@ -99,7 +99,7 @@ const tipo = computed(() => (mostrar.value ? 'text' : 'password'))
         <button v-if="!obrigatoria" type="button" class="min-h-12 rounded-xl px-5 text-sm font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-900/5 dark:hover:bg-white/10 disabled:opacity-50" :disabled="enviando" @click="emit('fechar')">
           Cancelar
         </button>
-        <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-b from-primary to-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-md shadow-primary/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50" :disabled="!pode">
+        <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary hover:bg-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-primary/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50" :disabled="!pode">
           {{ enviando ? 'Salvando…' : 'Alterar senha' }}
         </button>
       </div>

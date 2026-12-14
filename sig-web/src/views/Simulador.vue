@@ -76,7 +76,7 @@ const comMudanca = computed(() => temPremissa(premissas.value))
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
       <CabecalhoModulo
         rotulo="Inovação"
         titulo="Simulador de cenários"
@@ -93,7 +93,7 @@ const comMudanca = computed(() => temPremissa(premissas.value))
         <button type="button" class="botao-primario mt-3" @click="recalcular">Tentar novamente</button>
       </section>
 
-      <div v-else class="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
+      <div v-else class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <!-- premissas -->
         <section class="cartao h-fit" aria-labelledby="t-premissas">
           <h2 id="t-premissas" class="titulo-secao">Premissas</h2>
@@ -136,7 +136,7 @@ const comMudanca = computed(() => temPremissa(premissas.value))
         </section>
 
         <!-- resultado -->
-        <div class="grid gap-6" :class="calculando ? 'opacity-70 transition-opacity' : ''" aria-live="polite">
+        <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6" :class="calculando ? 'opacity-70 transition-opacity' : ''" aria-live="polite">
           <template v-if="resultado && p">
             <section v-if="estoura" class="cartao border-2 border-red-500" role="alert">
               <h2 class="titulo-secao text-red-800 dark:text-red-200">Este cenário estoura o limite da LRF</h2>
@@ -161,7 +161,7 @@ const comMudanca = computed(() => temPremissa(premissas.value))
               <p v-if="!estoura" class="mt-2 text-center text-sm text-slate-700 dark:text-slate-300">{{ p.mensagem }}</p>
             </section>
 
-            <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Números do cenário">
+            <section class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Números do cenário">
               <IndicadorFiscal rotulo="Variação" :valor="`${p.variacaoPp >= 0 ? '+' : ''}${p.variacaoPp.toFixed(2).replace('.', ',')} p.p.`" :apoio="comMudanca ? 'sobre a RCL' : 'sem premissas'" />
               <IndicadorFiscal rotulo="Folga até o limite" :valor="formatarMoedaCompacta(p.folgaCenario)" :apoio="`hoje: ${formatarMoedaCompacta(p.folgaBase)}`" :tom="p.folgaCenario < 0 ? 'critico' : 'neutro'" />
               <IndicadorFiscal rotulo="Reajuste máximo" :valor="p.reajusteMaximoLegalPct === null ? '—' : formatarPercentual(p.reajusteMaximoLegalPct)" :apoio="p.reajusteMaximoPrudencialPct === null ? 'até o limite legal' : `${formatarPercentual(p.reajusteMaximoPrudencialPct)} antes do prudencial`" />

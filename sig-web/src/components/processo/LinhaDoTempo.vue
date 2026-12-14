@@ -38,10 +38,10 @@ const resumo = computed(() => `${props.etapas.length} ${props.etapas.length === 
       <li v-for="e in etapas" :key="e.id" class="relative pb-5 pl-12">
         <!-- trecho da linha vertical que liga o ponto desta etapa ao ponto da proxima (esmeralda: ja foi).
              Comeca abaixo do ponto e termina no topo do ponto seguinte (que cobre a ponta): so o espaco entre os cartoes -->
-        <span class="absolute left-[15px] top-11 -bottom-3 w-0.5 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-500/40" aria-hidden="true" />
+        <span class="absolute left-[15px] top-11 -bottom-3 w-0.5 bg-emerald-600/50" aria-hidden="true" />
         <!-- ponto: centro alinhado a linha do titulo do cartao (padding 16 + meia linha de 24) -->
         <span
-          class="absolute left-0 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-[0_0_0_4px_rgb(16_185_129/0.15)] ring-1 ring-inset ring-white/30"
+          class="absolute left-0 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-slate-950 ring-1 ring-inset ring-white/30"
           aria-hidden="true"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -76,7 +76,7 @@ const resumo = computed(() => `${props.etapas.length} ${props.etapas.length === 
           <span class="pointer-events-none absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full opacity-60" :class="atrasado ? 'bg-red-500' : 'bg-amber-400'" />
           <span
             class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-slate-950 ring-1 ring-inset ring-white/30"
-            :class="atrasado ? 'bg-red-500 shadow-[0_0_18px_2px_rgb(239_68_68/0.5)]' : 'bg-amber-400 shadow-[0_0_18px_2px_rgb(251_191_36/0.45)]'"
+            :class="atrasado ? 'bg-red-500' : 'bg-amber-400'"
           >
             <!-- relogio inteiro, com os ponteiros dentro do aro: nada encosta na borda do circulo -->
             <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -88,7 +88,7 @@ const resumo = computed(() => `${props.etapas.length} ${props.etapas.length === 
 
         <article
           class="vidro rounded-2xl p-4"
-          :class="atrasado ? '!border-red-500/40 shadow-[0_0_0_1px_rgb(239_68_68/0.25)]' : '!border-amber-400/40 shadow-[0_0_0_1px_rgb(251_191_36/0.2)]'"
+          :class="atrasado ? '!border-red-500/40' : '!border-amber-400/40'"
         >
           <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ rotuloFluxo(atual.mesa) }}</h3>
