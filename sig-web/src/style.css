@@ -68,14 +68,17 @@ html.dark {
     text-rendering: optimizeLegibility;
   }
   /* a troca claro/escuro nao pode ser um soco no olho: o fundo e o texto deslizam de uma cor para a outra */
-  body {
-    /* FLAT: fundo chapado, sem textura nem grade. Claro: cinza gelo; escuro: slate quase preto. */
-    @apply bg-slate-100 text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
-    /* profundidade: halos de cor no fundo, para o vidro ter o que desfocar */
+  /* escuro: halos de cor no fundo, para o vidro ter o que desfocar */
+  html.dark body {
     background-image:
       radial-gradient(at 0% 0%, rgb(14 165 233 / 0.18) 0, transparent 45%),
       radial-gradient(at 100% 0%, rgb(99 102 241 / 0.14) 0, transparent 45%),
       radial-gradient(at 60% 100%, rgb(16 185 129 / 0.12) 0, transparent 50%);
+  }
+  body {
+    /* FLAT: fundo chapado, sem textura nem grade. Claro: cinza gelo; escuro: slate quase preto. */
+    @apply bg-slate-100 text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
+    /* claro: fundo chapado (sem halos, que pareciam manchas sobre o branco) */
     background-attachment: fixed;
     /* numeros com largura fixa: valores, prazos, contadores e horarios se alinham em coluna */
     font-variant-numeric: tabular-nums;
