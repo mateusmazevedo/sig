@@ -59,3 +59,12 @@ export const buscarRadarContratos = () =>
 
 /** Briefing Executivo do mes (PDF). */
 export const ROTA_BRIEFING = '/api/v1/executivo/briefing/exportar'
+
+export interface PontoLrf {
+  competencia: string
+  percentualPessoal: number | null
+}
+
+/** Historico mensal da LRF (ate 12 meses, mais antigo primeiro). Dado agregado do municipio. */
+export const buscarHistoricoLrf = (silent = true) =>
+  api.get<PontoLrf[]>('/api/v1/executivo/lrf/historico', { silent }).then((r) => r.data)

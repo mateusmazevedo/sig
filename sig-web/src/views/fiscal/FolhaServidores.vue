@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import AbasFinancas from '@/components/fiscal/AbasFinancas.vue'
-import { onMounted, ref, watch } from 'vue'
-import { buscarServidor, listarCompetenciasServidor, listarServidores } from '@/services/folhaServidorService'
+import { computed, onMounted, ref, watch } from 'vue'
+import { buscarServidor, carregarFolhaServidores, listarCompetenciasServidor, listarServidores } from '@/services/folhaServidorService'
 import type { FolhaServidorDetalhe, FolhaServidorItem, FolhaServidorRubrica } from '@/types/api'
+import { useAuthStore } from '@/stores/authStore'
+import { PAPEIS_FOLHA_SERVIDOR } from '@/router/papeis'
 import { formatarCompetencia, formatarMoeda } from '@/utils/format'
 
 /**
@@ -22,6 +24,50 @@ const detalhe = ref<FolhaServidorDetalhe | null>(null)
 const carregandoDetalhe = ref(false)
 
 const TAMANHO = 50
+
+/** Carga: so quem le a folha por servidor envia a planilha (o backend confere de novo). */
+const auth = useAuthStore()
+const podeCarregar = computed(() => auth.temAlgumPapel(...PAPEIS_FOLHA_SERVIDOR))
+const arquivoCarga = ref<File | null>(null)
+const mesCarga = ref('')
+const enviandoCarga = ref(false)
+const resultadoCarga = ref<string | null>(null)
+const errosCarga = ref<{ linha: number; codigo: string; motivo: string }[]>([])
+const totalErrosCarga = ref(0)
+const erroCarga = ref<string | null>(null)
+
+function aoEscolherArquivo(e: Event) {
+  arquivoCarga.value = (e.target as HTMLInputElement).files?.[0] ?? null
+  resultadoCarga.value = null
+  errosCarga.value = []
+  erroCarga.value = null
+}
+
+async function enviarCarga() {
+  if (!arquivoCarga.value || !mesCarga.value) return
+  enviandoCarga.value = true
+  resultadoCarga.value = null
+  errosCarga.value = []
+  erroCarga.value = null
+  try {
+    const r = await carregarFolhaServidores(arquivoCarga.value, mesCarga.value)
+    resultadoCarga.value = `Competência ${formatarCompetencia(r.competencia)} carregada: ${r.servidores} servidores, ${r.rubricas} rubricas.`
+    arquivoCarga.value = null
+    competencias.value = await listarCompetenciasServidor()
+    competencia.value = r.competencia
+  } catch (e) {
+    const resp = (e as { response?: { data?: { detalhes?: { erros?: typeof errosCarga.value; totalErros?: number }; detail?: string } } }).response?.data
+    if (resp?.detalhes?.erros) {
+      errosCarga.value = resp.detalhes.erros
+      totalErrosCarga.value = resp.detalhes.totalErros ?? resp.detalhes.erros.length
+      erroCarga.value = 'A planilha foi recusada e nada foi gravado. Corrija as linhas abaixo e envie de novo.'
+    } else {
+      erroCarga.value = resp?.detail ?? 'Não foi possível enviar a planilha.'
+    }
+  } finally {
+    enviandoCarga.value = false
+  }
+}
 const ROTULO_TIPO: Record<FolhaServidorRubrica['tipo'], string> = {
   PROVENTO: 'Proventos',
   GRATIFICACAO: 'Gratificações',
@@ -112,10 +158,46 @@ watch(secretaria, () => {
       </div>
     </header>
 
+    <details v-if="podeCarregar" class="cartao group" :open="!competencias.length">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
+        <span class="titulo-secao">Carregar folha da competência</span>
+        <span class="text-xs text-slate-500 group-open:hidden">Mostrar</span>
+        <span class="hidden text-xs text-slate-500 group-open:inline">Ocultar</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
+        Planilha (.csv ou .xlsx) com uma linha por rubrica: matrícula, nome, CPF, secretaria, vínculo, cargo, tipo (PROVENTO, GRATIFICAÇÃO, DESCONTO ou ENCARGO), código, descrição e valor.
+        A carga substitui a competência inteira e só grava se todas as linhas estiverem corretas.
+      </p>
+      <div class="mt-4 flex flex-wrap items-end gap-4">
+        <label class="block">
+          <span class="rotulo-secao">Competência</span>
+          <input v-model="mesCarga" type="month" class="campo mt-1" required />
+        </label>
+        <label class="block">
+          <span class="rotulo-secao">Planilha</span>
+          <input type="file" accept=".csv,.xlsx" class="mt-1 block text-sm" aria-label="Planilha da folha" @change="aoEscolherArquivo" />
+        </label>
+        <button type="button" class="botao-primario" :disabled="!arquivoCarga || !mesCarga || enviandoCarga" @click="enviarCarga">
+          {{ enviandoCarga ? 'Enviando…' : 'Enviar planilha' }}
+        </button>
+      </div>
+      <p v-if="resultadoCarga" role="status" class="mt-4 text-sm text-emerald-700 dark:text-emerald-400">{{ resultadoCarga }}</p>
+      <p v-if="erroCarga" role="alert" class="mt-4 text-sm text-red-700 dark:text-red-300">{{ erroCarga }}</p>
+      <div v-if="errosCarga.length" class="mt-3 overflow-x-auto">
+        <p class="text-xs text-slate-500">{{ totalErrosCarga }} linha(s) com erro{{ totalErrosCarga > errosCarga.length ? `, mostrando as primeiras ${errosCarga.length}` : '' }}.</p>
+        <table class="tabela-fiscal mt-2 w-full">
+          <thead><tr><th>Linha</th><th>Código</th><th>Motivo</th></tr></thead>
+          <tbody>
+            <tr v-for="(e, i) in errosCarga" :key="i"><td class="tabular-nums">{{ e.linha }}</td><td class="id-mono">{{ e.codigo }}</td><td>{{ e.motivo }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
     <p v-if="erro" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ erro }}</p>
 
     <p v-if="!competencias.length && !erro" class="text-sm text-slate-500">
-      Nenhuma folha por servidor carregada ainda. A carga é feita pela Carga de Dados.
+      Nenhuma folha por servidor carregada ainda. Envie a planilha da competência abaixo.
     </p>
 
     <div v-else class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">

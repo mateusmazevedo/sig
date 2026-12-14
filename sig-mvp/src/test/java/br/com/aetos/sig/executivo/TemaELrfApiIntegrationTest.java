@@ -212,4 +212,41 @@ class TemaELrfApiIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(header().exists("ETag"));
     }
+
+    // ---------------------------------------------------------------- GET /api/v1/executivo/lrf/historico
+
+    @Test
+    @DisplayName("Historico da LRF: ate N meses, mais antigo primeiro, com percentual de pessoal sobre a RCL")
+    void historicoLrfOrdenadoEPercentual() throws Exception {
+        apurar(TENANT_A, LocalDate.of(2026, 9, 1), "1000000.00", "480000.00");
+        apurar(TENANT_A, LocalDate.of(2026, 10, 1), "1000000.00", "500000.00");
+        apurar(TENANT_A, LocalDate.of(2026, 11, 1), "1000000.00", "530000.00");
+
+        mvc.perform(get("/api/v1/executivo/lrf/historico").param("meses", "12").with(token(TENANT_A, "PREFEITO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].competencia").value("2026-09-01"))
+                .andExpect(jsonPath("$[0].percentualPessoal").value(48.0))
+                .andExpect(jsonPath("$[2].competencia").value("2026-11-01"))
+                .andExpect(jsonPath("$[2].percentualPessoal").value(53.0));
+
+        mvc.perform(get("/api/v1/executivo/lrf/historico").param("meses", "2").with(token(TENANT_A, "PREFEITO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].competencia").value("2026-10-01"))
+                .andExpect(jsonPath("$[1].competencia").value("2026-11-01"));
+    }
+
+    @Test
+    @DisplayName("Historico da LRF: isola por tenant e so abre para os papeis do executivo")
+    void historicoLrfIsoladoEComPapel() throws Exception {
+        apurar(TENANT_A, LocalDate.of(2026, 11, 1), "1000000.00", "530000.00");
+
+        mvc.perform(get("/api/v1/executivo/lrf/historico").with(token(TENANT_B, "PREFEITO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mvc.perform(get("/api/v1/executivo/lrf/historico").with(token(TENANT_A, "FINANCEIRO")))
+                .andExpect(status().isForbidden());
+    }
 }

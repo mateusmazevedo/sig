@@ -25,4 +25,7 @@ public final class LrfDto {
             BigDecimal rcl12m,
             BigDecimal despesaPessoal12m,
             BigDecimal folgaReais) {}
+
+    /** Um mes do historico da LRF (para os sparklines): percentual de pessoal sobre a RCL. */
+    public record Ponto(java.time.LocalDate competencia, BigDecimal percentualPessoal) {}
 }
