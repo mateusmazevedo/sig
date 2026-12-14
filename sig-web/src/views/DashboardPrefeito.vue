@@ -7,6 +7,8 @@ import CartaoAntiGaveta from '@/components/painel/CartaoAntiGaveta.vue'
 import CartaoVolumeDespachos from '@/components/painel/CartaoVolumeDespachos.vue'
 import BotaoExportarPdf from '@/components/ui/BotaoExportarPdf.vue'
 import NumeroAnimado from '@/components/ui/NumeroAnimado.vue'
+import Sparkline from '@/components/ui/Sparkline.vue'
+import { buscarHistoricoLrf, type PontoLrf } from '@/services/painelService'
 import { buscarFilaDespacho } from '@/services/despachoService'
 import { buscarProjecaoFiscal, buscarRadarContratos, ROTA_BRIEFING } from '@/services/painelService'
 import { acaoDoRadar, BADGE_PRIORIDADE, BADGE_RISCO, CAIXA_RISCO, posicoesDaBarra, porGravidade, ROTULO_PRIORIDADE, ROTULO_RISCO, seloMinimo, seloPessoal } from '@/utils/termometro'
@@ -92,6 +94,15 @@ const acoesPendentes = computed<AcaoPendente[]>(() => {
 function abrirFaixa(dias: 30 | 60 | 90) {
   void router.push({ name: 'contratos', query: { venceEm: String(dias) } })
 }
+
+const historicoLrf = ref<PontoLrf[]>([])
+onMounted(async () => {
+  try {
+    historicoLrf.value = await buscarHistoricoLrf(true)
+  } catch {
+    historicoLrf.value = []
+  }
+})
 </script>
 
 <template>
@@ -291,6 +302,7 @@ function abrirFaixa(dias: 30 | 60 | 90) {
               <div class="rounded-lg border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-950/50">
                 <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Despesa em 12 meses</dt>
                 <dd class="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100"><NumeroAnimado :valor="lrf.despesaPessoal12m" :formato="(n) => formatarMoedaCompacta(n)" /></dd>
+                <Sparkline v-if="historicoLrf.length > 1" class="mt-3" :valores="historicoLrf.map((p) => p.percentualPessoal ?? NaN)" :referencia="lrf.limitePct" rotulo="Despesa com pessoal sobre a RCL nos últimos meses; linha pontilhada no limite legal" />
               </div>
               <div
                 v-if="folgaReais !== null"

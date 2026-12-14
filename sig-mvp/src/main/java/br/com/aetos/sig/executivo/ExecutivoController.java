@@ -26,6 +26,15 @@ public class ExecutivoController {
                 .body(lrf.resumo());
     }
 
+    /** Historico mensal da LRF (ate 12 meses, mais antigo primeiro) para os sparklines dos indicadores. */
+    @GetMapping("/lrf/historico")
+    @PreAuthorize("hasAnyRole('PREFEITO','SECRETARIO','CONTROLE_INTERNO')")
+    public ResponseEntity<java.util.List<LrfDto.Ponto>> lrfHistorico(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "12") int meses) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noCache().cachePrivate())
+                .body(lrf.historico(meses));
+    }
+
     /**
      * Termometro fiscal: tendencia da LRF (quando cruza o prudencial e o legal) e quanto falta para os minimos de
      * ensino e saude. Sem apuracao/minimos carregados, o campo correspondente vem nulo/vazio (200, nao 404).

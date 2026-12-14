@@ -554,7 +554,7 @@ const dt = (iso: string) => formatarDataHora(iso)
             <!-- capa -->
             <div v-else-if="noAtual === 'capa'">
               <h2 class="titulo-secao">Capa do processo</h2>
-              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_1fr] border border-slate-300 text-sm dark:border-slate-700">
+              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_minmax(0,1fr)] border border-slate-300 text-sm dark:border-slate-700">
                 <template v-for="[rot, val] in ([
                   ['Número', proc.numero], ['Tipo', rotuloFluxo(proc.tipo)], ['Assunto', proc.assunto],
                   ['Prioridade', proc.prioridade === 'VIP' ? 'VIP' : 'Normal'], ['Situação', rotuloFluxo(proc.statusAtual)],
@@ -572,7 +572,7 @@ const dt = (iso: string) => formatarDataHora(iso)
             <!-- um despacho anterior -->
             <div v-else-if="etapaSelecionada">
               <h2 class="titulo-secao">Despacho · {{ rotuloFluxo(etapaSelecionada.acao) }}</h2>
-              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_1fr] border border-slate-300 text-sm dark:border-slate-700">
+              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_minmax(0,1fr)] border border-slate-300 text-sm dark:border-slate-700">
                 <template v-for="[rot, val] in ([
                   ['Mesa de origem', rotuloFluxo(etapaSelecionada.mesa)], ['Situação anterior', rotuloFluxo(etapaSelecionada.status)],
                   ['Ação', rotuloFluxo(etapaSelecionada.acao)], ['Responsável', etapaSelecionada.atorNome ?? 'Sistema'],
@@ -588,7 +588,7 @@ const dt = (iso: string) => formatarDataHora(iso)
             <!-- etapa atual: onde decidir -->
             <div v-else>
               <h2 class="titulo-secao">Etapa atual · {{ rotuloFluxo(dados.atual.mesa) }}</h2>
-              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_1fr] border border-slate-300 text-sm dark:border-slate-700">
+              <dl class="mt-3 grid max-w-3xl grid-cols-[10rem_minmax(0,1fr)] border border-slate-300 text-sm dark:border-slate-700">
                 <template v-for="[rot, val] in ([
                   ['Situação', rotuloFluxo(dados.atual.status)], ['Na mesa desde', dt(dados.atual.desde)],
                   ['Tempo parado', formatarDuracao(decorrido)], ['Prazo', prazo ? prazo.texto : 'Sem prazo'],

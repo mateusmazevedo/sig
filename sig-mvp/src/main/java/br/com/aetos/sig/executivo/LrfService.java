@@ -55,4 +55,20 @@ public class LrfService {
                 a.getDespesaPessoal12m(),
                 tetoEmReais.subtract(a.getDespesaPessoal12m()));
     }
+
+    /** Historico mensal (mais antigo primeiro), ate 12 meses. Percentual = despesa com pessoal / RCL, em %. */
+    public java.util.List<LrfDto.Ponto> historico(int meses) {
+        int n = Math.max(1, Math.min(12, meses));
+        java.util.List<LrfApuracaoMensal> recentes = apuracoes.findTop12ByOrderByCompetenciaDesc();
+        java.util.List<LrfApuracaoMensal> ultimos = recentes.subList(0, Math.min(n, recentes.size()));
+        java.util.List<LrfDto.Ponto> pontos = new java.util.ArrayList<>();
+        for (int i = ultimos.size() - 1; i >= 0; i--) {
+            LrfApuracaoMensal a = ultimos.get(i);
+            BigDecimal pct = a.getRcl12m().signum() > 0
+                    ? a.getDespesaPessoal12m().multiply(BigDecimal.valueOf(100)).divide(a.getRcl12m(), 2, java.math.RoundingMode.HALF_UP)
+                    : null;
+            pontos.add(new LrfDto.Ponto(a.getCompetencia(), pct));
+        }
+        return pontos;
+    }
 }
