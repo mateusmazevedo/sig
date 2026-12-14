@@ -150,6 +150,42 @@ public class ProcessoService {
         return acoes;
     }
 
+    /**
+     * Trilha de auditoria do processo: cronologia exata (despachos, assinaturas, anexos, dossies) vinda da
+     * auditoria_log. O municipio e o do contexto e o RLS barra qualquer outro: processo de outro municipio = 404.
+     */
+    public List<ProcessoDto.EventoAuditoria> trilha(UUID processoId) {
+        processos.findById(processoId).orElseThrow(() -> new RecursoNaoEncontradoException("Processo", processoId));
+        return auditoria.eventosDe("PROCESSO", processoId).stream()
+                .map(e -> new ProcessoDto.EventoAuditoria(e.getId(), e.getAcao(), categoriaDe(e.getAcao()), descricaoDe(e.getAcao()),
+                        e.getUsuarioEmail(), e.getDetalhe(), e.getDataHora()))
+                .toList();
+    }
+
+    /** Categoria estavel para a tela escolher o icone (a tela nao conhece os codigos de acao). */
+    static String categoriaDe(String acao) {
+        return switch (acao) {
+            case "DESPACHO" -> "DESPACHO";
+            case "ASSINATURA_LOTE_CRIADO", "ASSINATURA_LOTE_AUTORIZADO", "ASSINATURA_ICP_BRASIL", "ASSINATURA_FALHOU" -> "ASSINATURA";
+            case "ANEXO_ENVIADO" -> "ANEXO";
+            case "DOSSIE_TCE" -> "DOSSIE";
+            default -> "OUTRO";
+        };
+    }
+
+    static String descricaoDe(String acao) {
+        return switch (acao) {
+            case "DESPACHO" -> "Despacho";
+            case "ASSINATURA_LOTE_CRIADO" -> "Incluído em lote de assinatura";
+            case "ASSINATURA_LOTE_AUTORIZADO" -> "Lote de assinatura autorizado";
+            case "ASSINATURA_ICP_BRASIL" -> "Assinado com certificado ICP-Brasil";
+            case "ASSINATURA_FALHOU" -> "Assinatura não concluída";
+            case "ANEXO_ENVIADO" -> "Anexo enviado";
+            case "DOSSIE_TCE" -> "Dossiê TCE emitido";
+            default -> acao;
+        };
+    }
+
     /** Linha do tempo do processo, da primeira passagem a mais recente. */
     public List<ProcessoMovimentacao> historico(UUID processoId) {
         processos.findById(processoId).orElseThrow(() -> new RecursoNaoEncontradoException("Processo", processoId));
@@ -248,6 +284,80 @@ public class ProcessoService {
         if (!pode) {
             throw new AccessDeniedException("Esta acao exige o perfil " + exigido);
         }
+    }
+
+    /** Papeis que podem encaminhar um processo a outra mesa (a secretaria ou a gestao decidem a mesa). */
+    static final Set<String> PAPEIS_ENCAMINHAR = Set.of("PREFEITO", "SECRETARIO", "GESTOR_CONTRATO");
+    static final int PRAZO_MAX_DIAS = 365;
+
+    /** Mesas de destino previstas no fluxo do tipo (mesmo criterio de tenant da trigger). Ordem alfabetica. */
+    @Transactional(readOnly = true)
+    public List<String> mesasDestino(UUID processoId) {
+        Processo p = processos.findById(processoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Processo", processoId));
+        return destinosDoTipo(p.getTipo());
+    }
+
+    private List<String> destinosDoTipo(String tipo) {
+        UUID tenant = br.com.aetos.sig.shared.tenant.TenantContext.require();
+        return em.createNativeQuery("""
+                        SELECT DISTINCT f.mesa_destino FROM fluxo_transicao f
+                         WHERE f.tenant_id IS NOT DISTINCT FROM
+                               CASE WHEN EXISTS (SELECT 1 FROM fluxo_transicao x WHERE x.tenant_id = :tenant AND x.tipo = :tipo)
+                                    THEN CAST(:tenant AS uuid) END
+                           AND f.tipo = :tipo AND f.mesa_destino IS NOT NULL
+                         ORDER BY 1""")
+                .setParameter("tenant", tenant)
+                .setParameter("tipo", tipo)
+                .getResultList().stream().map(Object::toString).toList();
+    }
+
+    /**
+     * Encaminha o processo a outra mesa, SEM mudar o status. O banco (V21) so aceita se a transacao estiver marcada
+     * como encaminhamento e se a mesa estiver prevista no fluxo; aqui valida-se antes para devolver erro claro.
+     * Devolver = encaminhar de volta a mesa anterior (o historico guarda de onde veio).
+     */
+    @Transactional
+    public Processo encaminhar(UUID processoId, String mesaDestino, Integer prazoDias, String motivo) {
+        UsuarioAutenticado ator = usuarioAtual();
+        if (ator == null || ator.papeis().stream().noneMatch(PAPEIS_ENCAMINHAR::contains)) {
+            throw new AccessDeniedException("Acesso negado");
+        }
+        String destino = mesaDestino == null ? "" : mesaDestino.strip();
+        if (destino.isEmpty()) throw RegraNegocioException.of("DESTINO_OBRIGATORIO", "Informe a mesa de destino");
+        String motivoLimpo = motivo == null ? "" : motivo.strip();
+        if (motivoLimpo.length() < 5) throw RegraNegocioException.of("MOTIVO_OBRIGATORIO", "Explique o encaminhamento (mínimo 5 caracteres)");
+        if (motivoLimpo.length() > MOTIVO_MAX) throw RegraNegocioException.of("MOTIVO_LONGO", "O motivo pode ter no máximo " + MOTIVO_MAX + " caracteres");
+        if (prazoDias != null && (prazoDias < 1 || prazoDias > PRAZO_MAX_DIAS)) {
+            throw RegraNegocioException.of("PRAZO_INVALIDO", "O prazo deve ficar entre 1 e " + PRAZO_MAX_DIAS + " dias");
+        }
+
+        Processo p = processos.findByIdParaAtualizar(processoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Processo", processoId));
+        if (destino.equals(p.getMesaAtual())) {
+            throw RegraNegocioException.of("MESA_ATUAL", "O processo já está nesta mesa");
+        }
+        if (!destinosDoTipo(p.getTipo()).contains(destino)) {
+            throw RegraNegocioException.of("DESTINO_INVALIDO", "\"" + destino + "\" não é mesa prevista no fluxo deste processo");
+        }
+
+        String deMesa = p.getMesaAtual();
+        // a trigger V21 le estas marcas da transacao (valem so ate o commit)
+        em.createNativeQuery("SELECT set_config('app.encaminhamento', 'ok', true), set_config('app.ator_id', :ator, true), set_config('app.encaminhamento_motivo', :motivo, true)")
+                .setParameter("ator", ator.id().toString())
+                .setParameter("motivo", motivoLimpo)
+                .getSingleResult();
+        java.time.Instant prazo = prazoDias == null ? null : Instant.now(clock).plus(Duration.ofDays(prazoDias));
+        em.createNativeQuery("UPDATE processo SET mesa_atual = :destino, prazo_final = :prazo WHERE tenant_id = :tenant AND id = :id")
+                .setParameter("destino", destino)
+                .setParameter("prazo", prazo == null ? null : java.sql.Timestamp.from(prazo))
+                .setParameter("tenant", br.com.aetos.sig.shared.tenant.TenantContext.require())
+                .setParameter("id", processoId)
+                .executeUpdate();
+        em.refresh(p);
+        auditoria.registrar(br.com.aetos.sig.auditoria.AuditoriaService.ENCAMINHAMENTO, "PROCESSO", p.getId(),
+                deMesa + " para " + destino + (prazoDias == null ? "" : " · prazo " + prazoDias + " dias") + " · motivo: " + motivoLimpo);
+        return p;
     }
 
     private static UsuarioAutenticado usuarioAtual() {

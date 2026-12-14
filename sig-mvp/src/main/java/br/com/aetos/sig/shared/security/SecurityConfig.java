@@ -44,8 +44,6 @@ class SecurityConfig {
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tenant/tema").access(temaPublicoOuAutenticado())
-                        // retorno do Gov.br: o navegador chega sem token; a protecao e o state assinado (GovBrEstadoOAuth)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/assinatura/govbr/callback").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

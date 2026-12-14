@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import AbasFinancas from '@/components/fiscal/AbasFinancas.vue'
 import { computed } from 'vue'
 import CabecalhoModulo from '@/components/fiscal/CabecalhoModulo.vue'
 import EstadoModulo from '@/components/fiscal/EstadoModulo.vue'
 import IndicadorFiscal from '@/components/fiscal/IndicadorFiscal.vue'
 import { useModuloFiscal } from '@/composables/useModuloFiscal'
 import BotaoExportarPdf from '@/components/ui/BotaoExportarPdf.vue'
+import BarraProgresso from '@/components/ui/BarraProgresso.vue'
 import { buscarFolha, ROTAS_FISCAL } from '@/services/fiscalService'
 import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '@/utils/format'
 
@@ -41,7 +43,8 @@ const totalVinculos = computed(() => vinculos.value.reduce((t, v) => t + v.servi
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
+      <AbasFinancas />
       <CabecalhoModulo
         rotulo="Módulo fiscal"
         titulo="Folha de Pagamento"
@@ -81,13 +84,14 @@ const totalVinculos = computed(() => vinculos.value.reduce((t, v) => t + v.servi
         <div class="mt-4 overflow-x-auto">
           <table class="tabela-fiscal">
             <thead>
-              <tr><th>Secretaria</th><th>Servidores</th><th>Bruto</th><th>Encargos</th><th>Líquido</th><th>Custo médio</th><th>Var. mês anterior</th></tr>
+              <tr><th>Secretaria</th><th>Servidores</th><th>Bruto</th><th>Peso no bruto</th><th>Encargos</th><th>Líquido</th><th>Custo médio</th><th>Var. mês anterior</th></tr>
             </thead>
             <tbody>
               <tr v-for="f in folha" :key="f.secretaria">
                 <td class="font-medium">{{ f.secretaria }}</td>
                 <td>{{ qtd.format(f.servidores) }}</td>
                 <td>{{ formatarMoeda(f.bruto) }}</td>
+                <td class="!text-left"><BarraProgresso :valor="dividir(f.bruto, totais.bruto)" :rotulo="`Peso de ${f.secretaria} no bruto`" /></td>
                 <td>{{ formatarMoeda(f.encargos) }}</td>
                 <td>{{ formatarMoeda(f.liquido) }}</td>
                 <td>{{ formatarMoeda(dividir(f.bruto + f.encargos, f.servidores)) }}</td>
@@ -97,7 +101,7 @@ const totalVinculos = computed(() => vinculos.value.reduce((t, v) => t + v.servi
             <tfoot>
               <tr>
                 <td>Total</td><td>{{ qtd.format(totais.servidores) }}</td><td>{{ formatarMoeda(totais.bruto) }}</td>
-                <td>{{ formatarMoeda(totais.encargos) }}</td><td>{{ formatarMoeda(totais.liquido) }}</td>
+                <td></td><td>{{ formatarMoeda(totais.encargos) }}</td><td>{{ formatarMoeda(totais.liquido) }}</td>
                 <td>{{ formatarMoeda(dividir(totais.bruto + totais.encargos, totais.servidores)) }}</td>
                 <td>{{ sinal(variacao(totais.bruto, totais.anterior)) }}</td>
               </tr>
@@ -115,7 +119,7 @@ const totalVinculos = computed(() => vinculos.value.reduce((t, v) => t + v.servi
               <tr v-for="v in vinculos" :key="v.vinculo">
                 <td class="font-medium">{{ v.vinculo }}</td>
                 <td>{{ qtd.format(v.servidores) }}</td>
-                <td>{{ formatarPercentual(dividir(v.servidores, totalVinculos) * 100) }}</td>
+                <td class="!text-left"><BarraProgresso :valor="dividir(v.servidores, totalVinculos)" :rotulo="`Participação de ${v.vinculo}`" /></td>
                 <td>{{ formatarMoeda(v.bruto) }}</td>
                 <td>{{ formatarMoedaCompacta(dividir(v.bruto, v.servidores)) }}</td>
               </tr>

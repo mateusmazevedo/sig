@@ -11,9 +11,15 @@ import java.util.UUID;
 public interface GovBrAssinaturaClient {
 
     /**
-     * @return o identificador do lote no Gov.br, para acompanhar a assinatura depois
+     * @return o identificador do lote no Gov.br e o pacote PKCS#7 (assinatura destacada sobre o hash do documento)
+     *         de cada item que foi assinado
      */
-    String enviarLote(String subdominio, UUID loteId, List<ItemEnvio> itens, String accessToken);
+    ResultadoLote enviarLote(String subdominio, UUID loteId, List<ItemEnvio> itens, String accessToken);
+
+    /** @param referencia id do processo (a mesma enviada em {@link ItemEnvio}); @param pacotePkcs7 bytes DER do SignedData */
+    record ItemAssinado(String referencia, byte[] pacotePkcs7) {}
+
+    record ResultadoLote(String idLote, List<ItemAssinado> itens) {}
 
     /** @param hashDocumento SHA-256 hex do documento na versao enfileirada */
     record ItemEnvio(String referencia, String hashDocumento) {}

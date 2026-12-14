@@ -44,8 +44,8 @@ const emit = defineEmits<{ confirmar: []; cancelar: [] }>()
       </button>
       <button
         type="button"
-        class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-md transition active:scale-[0.98] disabled:opacity-60"
-        :class="perigo ? 'bg-red-600 shadow-red-600/25 hover:bg-red-700' : 'bg-slate-900 shadow-slate-900/20 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white'"
+        class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+        :class="perigo ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white'"
         :disabled="carregando"
         @click="emit('confirmar')"
       >

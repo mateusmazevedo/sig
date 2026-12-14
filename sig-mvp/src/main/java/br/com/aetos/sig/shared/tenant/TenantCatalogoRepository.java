@@ -45,4 +45,9 @@ public class TenantCatalogoRepository {
     public Optional<TenantResumo> porId(UUID id) {
         return jdbc.query(SELECT + " WHERE id = ? AND ativo", MAPEADOR, id).stream().findFirst();
     }
+
+    /** Subdominio do municipio (ele escolhe o redirect_uri do Gov.br). */
+    public Optional<String> subdominioDe(UUID id) {
+        return jdbc.queryForList("SELECT subdominio FROM tenant WHERE id = ? AND ativo", String.class, id).stream().findFirst();
+    }
 }

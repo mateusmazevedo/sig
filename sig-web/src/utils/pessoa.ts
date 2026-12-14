@@ -7,13 +7,14 @@ export function iniciais(nome: string): string {
   return (primeira + ultima).toUpperCase()
 }
 
+// FLAT: avatar chapado em tons de grafite e azul-marinho (a classe bg-gradient-to-br continua valida, mas sem variacao)
 const PALETA = [
-  'from-indigo-500 to-violet-500',
-  'from-sky-500 to-cyan-500',
-  'from-teal-500 to-emerald-500',
-  'from-amber-500 to-orange-500',
-  'from-rose-500 to-pink-500',
-  'from-fuchsia-500 to-purple-500',
+  'from-slate-700 to-slate-700',
+  'from-slate-600 to-slate-600',
+  'from-blue-900 to-blue-900',
+  'from-slate-800 to-slate-800',
+  'from-zinc-700 to-zinc-700',
+  'from-neutral-700 to-neutral-700',
 ]
 
 /** Cor estavel por pessoa: o mesmo nome sempre tem o mesmo avatar. */

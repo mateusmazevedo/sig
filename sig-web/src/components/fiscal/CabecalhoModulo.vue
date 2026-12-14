@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BotaoVoltar from '@/components/ui/BotaoVoltar.vue'
 import { formatarCompetencia } from '@/utils/format'
 
 /** Cabecalho padrao dos modulos fiscais: voltar, rotulo, titulo, descricao e a competencia dos dados exibidos. */
@@ -7,7 +6,6 @@ defineProps<{ rotulo: string; titulo: string; descricao: string; competencia?: s
 </script>
 
 <template>
-  <BotaoVoltar />
   <div class="mt-6 flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
       <p class="rotulo-secao">{{ rotulo }}</p>

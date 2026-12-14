@@ -13,11 +13,11 @@ export const ROTULO_RISCO: Record<RiscoFiscal, string> = {
   CRITICO: 'Crítico',
 }
 
-/** Caixa do aviso (fundo + anel), por risco. */
+/** Aviso por risco, no estilo editorial: filete esquerdo grosso (grafite, laranja ou vermelho) e fundo chapado. */
 export const CAIXA_RISCO: Record<RiscoFiscal, string> = {
-  SEGURO: 'bg-slate-50 ring-slate-300 dark:bg-slate-900 dark:ring-slate-600',
-  ATENCAO: 'bg-amber-50 ring-amber-300 dark:bg-amber-500/10 dark:ring-amber-500/30',
-  CRITICO: 'bg-red-50 ring-red-300 dark:bg-red-500/10 dark:ring-red-500/30',
+  SEGURO: 'border-slate-300 border-l-slate-500 dark:border-slate-700 dark:border-l-slate-500',
+  ATENCAO: 'border-slate-300 border-l-orange-600 dark:border-slate-700 dark:border-l-orange-500',
+  CRITICO: 'border-slate-300 border-l-red-700 dark:border-slate-700 dark:border-l-red-500',
 }
 
 /** Posicao (0-100) do aplicado e do minimo numa barra cuja escala vai ate 125% do maior dos dois. */

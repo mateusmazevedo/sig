@@ -30,17 +30,17 @@ import java.util.Map;
  * Le .xlsx (Apache POI) e .csv (commons-csv) para uma estrutura unica: cabecalho normalizado + linhas de texto.
  * Nao interpreta nada de negocio; so converte. Limites aqui protegem o servidor (tamanho e numero de linhas).
  */
-final class LeitorPlanilha {
+public final class LeitorPlanilha {
 
-    static final int MAX_LINHAS = 5_000;
+    public static final int MAX_LINHAS = 5_000;
 
-    record Linha(int numero, Map<String, String> valores) {}
+    public record Linha(int numero, Map<String, String> valores) {}
 
-    record Planilha(List<String> cabecalho, List<Linha> linhas) {}
+    public record Planilha(List<String> cabecalho, List<Linha> linhas) {}
 
     private LeitorPlanilha() {}
 
-    static Planilha ler(String nomeArquivo, byte[] bytes) {
+    public static Planilha ler(String nomeArquivo, byte[] bytes) {
         String nome = nomeArquivo == null ? "" : nomeArquivo.toLowerCase(Locale.ROOT);
         if (nome.endsWith(".xlsx")) {
             return lerXlsx(bytes);
@@ -52,7 +52,7 @@ final class LeitorPlanilha {
     }
 
     /** Cabecalho comparavel: sem acento, minusculo, e tudo que nao e letra ou numero vira "_". */
-    static String normalizar(String texto) {
+    public static String normalizar(String texto) {
         String semAcento = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
         return semAcento.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
     }

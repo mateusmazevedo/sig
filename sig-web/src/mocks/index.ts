@@ -424,6 +424,43 @@ const adaptador: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
     const processoId = decodeURIComponent((url ?? '').split('/')[4] ?? '')
     return resposta(config, 200, linhaDoTempoDemo(processoId))
   }
+  if (metodo === 'get' && url === '/api/v1/assinatura/govbr/status') return resposta(config, 200, { disponivel: true })
+  if (metodo === 'post' && url === '/api/v1/assinatura/govbr/autorizacao') {
+    // demo: o "Gov.br" devolve na hora para o callback do proprio app, com o lote no state
+    return resposta(config, 200, { authorization_uri: `${window.location.origin}/govbr/callback?code=demo&state=demo-${corpo.loteId}` })
+  }
+  if (metodo === 'post' && url === '/api/v1/assinatura/govbr/consolidar') {
+    // o redirect recarrega a pagina e a memoria do mock se perde: sem o lote, devolve um concluido de 1 item
+    const lote = LOTES_DEMO.get(String(corpo.state).replace(/^demo-/, '')) ?? {
+      id: String(corpo.state).replace(/^demo-/, ''), estado: 'AGUARDANDO_AUTORIZACAO', criadoEm: new Date().toISOString(), autorizadoEm: null, totalItens: 1,
+      itens: [{ processoId: 'demo-amarelo', numero: '2026/0131', versaoDocumento: 1, hashDocumento: 'sha256-mock', estado: 'PENDENTE', motivo: null }],
+    }
+    const concluido = { ...lote, estado: 'CONCLUIDO', itens: lote.itens.map((i) => ({ ...i, estado: 'ASSINADO' })) }
+    LOTES_DEMO.set(lote.id, concluido)
+    return resposta(config, 200, concluido)
+  }
+  const mAud = /^\/api\/v1\/processos\/([^/]+)\/auditoria$/.exec(url ?? '')
+  if (metodo === 'get' && mAud) return resposta(config, 200, auditoriaDemo(decodeURIComponent(mAud[1] ?? '')))
+  const mAnexos = /^\/api\/v1\/processos\/([^/]+)\/anexos(?:\/([^/]+)\/download)?$/.exec(url ?? '')
+  if (mAnexos) {
+    const pid = decodeURIComponent(mAnexos[1] ?? '')
+    const lista = (ANEXOS_DEMO[pid] ??= [])
+    if (metodo === 'get' && !mAnexos[2]) return resposta(config, 200, lista.map((a) => a.meta))
+    if (metodo === 'get' && mAnexos[2]) {
+      const a = lista.find((x) => x.meta.id === mAnexos[2])
+      return a ? resposta(config, 200, a.blob) : falha(config, 404, { codigo: 'NAO_ENCONTRADO' })
+    }
+    if (metodo === 'post') {
+      const arq = (config.data as FormData).get('arquivo') as File
+      const ext = arq.name.split('.').pop()?.toLowerCase() ?? ''
+      if (!['pdf', 'png', 'jpg', 'jpeg', 'txt', 'docx', 'xlsx'].includes(ext)) {
+        return falha(config, 422, { codigo: 'ANEXO_TIPO', detail: 'Tipo de arquivo não aceito. Envie PDF, PNG, JPG, TXT, DOCX ou XLSX válidos.' })
+      }
+      const meta = { id: `anexo-${lista.length + 1}`, processoId: pid, nomeArquivo: arq.name, contentType: arq.type || 'application/octet-stream', tamanhoBytes: arq.size, hashSha256: '0'.repeat(64), enviadoPor: 'prefeito@demo', criadoEm: new Date().toISOString(), visualizavel: ['pdf', 'png', 'jpg', 'jpeg'].includes(ext) }
+      lista.push({ meta, blob: arq })
+      return resposta(config, 201, meta)
+    }
+  }
   if (metodo === 'get' && url === '/api/v1/despachos/fila') return resposta(config, 200, filaDespachoDemo())
   if (metodo === 'get' && url === '/api/v1/processos') return resposta(config, 200, listaProcessosDemo((config.params ?? {}) as Record<string, unknown>))
   if (metodo === 'post' && /^\/api\/v1\/processos\/[^/]+\/tramitar$/.test(url ?? '')) return resposta(config, 200, { ok: true })
@@ -793,4 +830,20 @@ function filaDespachoDemo(): FilaDespacho {
       },
     ],
   }
+}
+
+/** Anexos enviados na sessao demo (memoria; somem ao recarregar). */
+const ANEXOS_DEMO: Record<string, { meta: Record<string, unknown>; blob: Blob }[]> = {}
+
+/** Trilha demo: o que a V7/V19 gravariam para o processo (despachos reais da linha do tempo + um anexo, se houver). */
+function auditoriaDemo(processoId: string) {
+  const linha = linhaDoTempoDemo(processoId)
+  const eventos = linha.etapas.map((e, n) => ({
+    id: `aud-${n}`, acao: 'DESPACHO', categoria: 'DESPACHO', descricao: 'Despacho',
+    usuarioEmail: e.atorNome ? `${e.atorNome.toLowerCase().replace(/\s+/g, '.')}@demo.gov.br` : null,
+    detalhe: `${e.acao} · ${e.mesa}`, dataHora: e.despachadoEm,
+  }))
+  const anexos = ANEXOS_DEMO[processoId] ?? []
+  anexos.forEach((a, n) => eventos.push({ id: `aud-a${n}`, acao: 'ANEXO_ENVIADO', categoria: 'ANEXO', descricao: 'Anexo enviado', usuarioEmail: 'prefeito@demo', detalhe: `${a.meta.nomeArquivo} · ${a.meta.tamanhoBytes} bytes`, dataHora: String(a.meta.criadoEm) }))
+  return eventos.sort((a, b) => a.dataHora.localeCompare(b.dataHora))
 }

@@ -198,7 +198,7 @@ function pendenteLabel(t: TipoComprovante) {
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-5xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-4 sm:px-6">
       <p class="rotulo-secao">Comprovantes</p>
       <h1 class="mt-3 titulo-pagina">Recolhimentos da terceirização</h1>
       <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">

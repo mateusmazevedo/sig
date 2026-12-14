@@ -111,7 +111,7 @@ async function entrar() {
           @submit.prevent="entrar"
         >
           <!-- o municipio e quem esta acessando; a identidade e do SIG -->
-          <div class="flex flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center ring-1 ring-inset ring-slate-200 dark:bg-slate-900 dark:ring-white/5">
+          <div class="flex flex-col items-center gap-2 border border-slate-300 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-900">
             <img
               v-if="tema?.brasaoUrl && !brasaoFalhou"
               :src="tema.brasaoUrl"
@@ -119,7 +119,7 @@ async function entrar() {
               class="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-1"
               @error="brasaoFalhou = true"
             />
-            <span v-else class="h-2.5 w-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_12px_2px_rgb(var(--color-primary)/0.5)]" aria-hidden="true" />
+            <span v-else class="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             <div class="min-w-0">
               <p class="text-[0.65rem] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Você está acessando</p>
               <p v-if="tema" class="truncate text-base font-semibold text-slate-900 dark:text-slate-100">{{ tema.nome }}</p>
@@ -153,7 +153,7 @@ async function entrar() {
                   placeholder="E-mail institucional"
                   required
                   :disabled="!pronto"
-                  class="campo rounded-full pl-12 focus:ring-sig-emerald"
+                  class="campo rounded-sm pl-12 "
                 />
               </div>
             </div>
@@ -175,11 +175,11 @@ async function entrar() {
                   placeholder="Senha"
                   required
                   :disabled="!pronto"
-                  class="campo rounded-full pl-12 pr-24 focus:ring-sig-emerald"
+                  class="campo rounded-sm pl-12 pr-24 "
                 />
                 <button
                   type="button"
-                  class="absolute inset-y-1.5 right-1.5 flex min-w-16 items-center justify-center rounded-full px-3 text-sm font-medium text-emerald-700 transition hover:bg-emerald-500/10 dark:text-emerald-300"
+                  class="absolute inset-y-1.5 right-1.5 flex min-w-16 items-center justify-center rounded-sm px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-300"
                   :aria-pressed="mostrarSenha"
                   @click="mostrarSenha = !mostrarSenha"
                 >
@@ -189,7 +189,7 @@ async function entrar() {
             </div>
           </div>
 
-          <p v-if="erro" class="mt-4 rounded-2xl bg-red-500/10 p-3 text-sm text-red-700 ring-1 ring-inset ring-red-500/30 dark:text-red-200" role="alert">
+          <p v-if="erro" class="mt-4 border border-red-700/40 border-l-4 border-l-red-700 p-3 text-sm text-red-800 dark:text-red-200" role="alert">
             {{ erro }}
           </p>
 

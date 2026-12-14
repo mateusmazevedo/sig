@@ -170,7 +170,7 @@ async function enviar() {
 }
 
 const campo =
-  'mt-1.5 block min-h-12 w-full rounded-xl border-0 px-3.5 text-base shadow-sm ring-1 ring-inset placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-primary'
+  'mt-1.5 block min-h-12 w-full rounded-xl border-0 px-3.5 text-base ring-1 ring-inset placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-primary'
 const campoLivre = 'bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100'
 const campoBloqueado = 'cursor-not-allowed bg-slate-100 dark:bg-slate-800/30 text-slate-600 dark:text-slate-400 ring-slate-200 dark:ring-slate-700 focus:ring-slate-300 dark:focus:ring-slate-600'
 </script>
@@ -383,7 +383,7 @@ const campoBloqueado = 'cursor-not-allowed bg-slate-100 dark:bg-slate-800/30 tex
         <button
           type="submit"
           form="form-usuario"
-          class="inline-flex min-h-12 min-w-44 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-primary to-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-md shadow-primary/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
+          class="inline-flex min-h-12 min-w-44 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-primary/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
           :disabled="enviando || (editando && !mudou)"
         >
           <svg v-if="enviando" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">

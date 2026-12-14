@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import AbasFinancas from '@/components/fiscal/AbasFinancas.vue'
 import { computed } from 'vue'
 import CabecalhoModulo from '@/components/fiscal/CabecalhoModulo.vue'
+import BarraProgresso from '@/components/ui/BarraProgresso.vue'
 import EstadoModulo from '@/components/fiscal/EstadoModulo.vue'
 import DividaAtivaPainel from '@/components/fiscal/DividaAtivaPainel.vue'
 import IndicadorFiscal from '@/components/fiscal/IndicadorFiscal.vue'
@@ -41,7 +43,8 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+    <main class="relative w-full px-4 pb-12 pt-4 sm:px-6">
+      <AbasFinancas />
       <CabecalhoModulo
         rotulo="Módulo fiscal"
         titulo="Arrecadação & Caixa"
@@ -93,10 +96,8 @@ const tomVar = (v: number) => (v >= 0 ? 'text-emerald-700 dark:text-emerald-300'
                 <td>{{ formatarMoedaCompacta(r.previsaoAnual) }}</td>
                 <td>{{ formatarMoedaCompacta(r.metaMes) }}</td>
                 <td>{{ formatarMoeda(r.arrecadadoMes) }}</td>
-                <td>
-                  <span class="badge" :class="pct(r.arrecadadoMes, r.metaMes) >= 100 ? 'badge-sucesso' : pct(r.arrecadadoMes, r.metaMes) >= 95 ? 'badge-alerta' : 'badge-critico'">
-                    {{ formatarPercentual(pct(r.arrecadadoMes, r.metaMes)) }}
-                  </span>
+                <td class="!text-left">
+                  <BarraProgresso :valor="pct(r.arrecadadoMes, r.metaMes) / 100" :tom="pct(r.arrecadadoMes, r.metaMes) >= 95 ? 'neutro' : pct(r.arrecadadoMes, r.metaMes) >= 80 ? 'alerta' : 'critico'" :rotulo="`Meta do mês de ${r.fonte}`" />
                 </td>
                 <td>{{ formatarMoeda(r.acumulado) }}</td>
                 <td>{{ formatarPercentual(pct(r.acumulado, r.previsaoAnual)) }}</td>

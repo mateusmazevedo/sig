@@ -225,7 +225,7 @@ public class LoteAssinaturaService {
                 Map.of("itens", itens));
     }
 
-    private static UsuarioAutenticado exigirQuemAssina() {
+    static UsuarioAutenticado exigirQuemAssina() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         UsuarioAutenticado ator = auth instanceof JwtAuthenticationToken jwt
                 ? UsuarioAutenticado.from(jwt.getToken()) : null;

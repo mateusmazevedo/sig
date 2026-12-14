@@ -835,3 +835,115 @@ export interface CenarioSalvo {
   premissas: PremissasSimulador
   resumo: { percentualBase: number; percentualCenario: number; nivelCenario: NivelLrfApi; veredito: RiscoFiscal; alertas: string[] }
 }
+
+/** Anexo de processo (metadados; o conteudo sai pelo download autenticado). */
+export interface AnexoProcesso {
+  id: string
+  processoId: string
+  nomeArquivo: string
+  contentType: string
+  tamanhoBytes: number
+  hashSha256: string
+  enviadoPor: string | null
+  criadoEm: string
+  visualizavel: boolean
+}
+
+/** Evento da trilha de auditoria do processo (categoria escolhe o icone na tela). */
+export interface EventoAuditoria {
+  id: string
+  acao: string
+  categoria: 'DESPACHO' | 'ASSINATURA' | 'ANEXO' | 'DOSSIE' | 'OUTRO'
+  descricao: string
+  usuarioEmail: string | null
+  detalhe: string | null
+  dataHora: string
+}
+
+/** Folha por servidor (restrita: Prefeito e Controle Interno). CPF sempre mascarado. */
+export interface FolhaServidorItem {
+  id: string
+  matricula: string
+  nome: string
+  cpfMascarado: string
+  secretaria: string
+  vinculo: string
+  cargo: string | null
+  bruto: number
+  encargosPatronais: number
+  deducoes: number
+  liquido: number
+}
+
+export interface FolhaServidorRubrica {
+  tipo: 'PROVENTO' | 'GRATIFICACAO' | 'DEDUCAO' | 'ENCARGO'
+  codigo: string | null
+  descricao: string
+  valor: number
+}
+
+export interface FolhaServidorDetalhe extends Omit<FolhaServidorItem, 'id'> {
+  id: string
+  competencia: string
+  rubricas: FolhaServidorRubrica[]
+}
+
+export interface FolhaServidorPagina {
+  conteudo: FolhaServidorItem[]
+  pagina: number
+  tamanho: number
+  total: number
+  totalPaginas: number
+}
+
+/** Almoxarifado: item com saldo calculado pelo backend (soma das movimentacoes). */
+export interface ItemAlmoxarifado {
+  id: string
+  codigo: string
+  descricao: string
+  unidade: string
+  categoria: string | null
+  estoqueMinimo: number
+  saldo: number
+  ativo: boolean
+  abaixoDoMinimo: boolean
+}
+
+export interface MovimentoAlmoxarifado {
+  id: string
+  tipo: 'ENTRADA' | 'SAIDA'
+  quantidade: number
+  saldoApos: number
+  secretariaId: string | null
+  secretaria: string | null
+  documento: string | null
+  observacao: string | null
+  ator: string
+  criadoEm: string
+}
+
+/** Patrimonio: bem tombado. Localizacao e situacao mudam so por movimentacao. */
+export interface BemPatrimonial {
+  id: string
+  tombamento: string
+  descricao: string
+  categoria: string | null
+  valorAquisicao: number
+  dataAquisicao: string
+  secretariaId: string
+  secretaria: string
+  localFisico: string | null
+  situacao: 'EM_USO' | 'BAIXADO'
+}
+
+export interface MovimentoPatrimonial {
+  id: string
+  tipo: 'TRANSFERENCIA' | 'BAIXA'
+  deSecretariaId: string
+  deSecretaria: string
+  paraSecretariaId: string | null
+  paraSecretaria: string | null
+  motivo: string
+  ator: string
+  criadoEm: string
+}

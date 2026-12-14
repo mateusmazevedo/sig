@@ -12,9 +12,9 @@ spring:
         max-page-size: 100
   servlet:
     multipart:
-      # cargas de planilha (/api/v1/importacao/carga): o servico tambem confere o limite de 5 MB
-      max-file-size: 5MB
-      max-request-size: 6MB
+      # cargas de planilha (limite proprio de 5 MB no servico) e anexos de processo (limite proprio de 10 MB)
+      max-file-size: 10MB
+      max-request-size: 11MB
   jpa:
     open-in-view: false          # toda consulta ocorre dentro de transacao (e portanto com tenant no banco)
     hibernate:

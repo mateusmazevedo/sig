@@ -10,6 +10,8 @@ import {
   PAPEIS_CONTRATOS,
   PAPEIS_DESPACHO,
   PAPEIS_FISCAL,
+  PAPEIS_FOLHA_SERVIDOR,
+  PAPEIS_ALMOX_LER,
   PAPEIS_GESTAO,
   PAPEIS_IMPORTACAO,
 } from './papeis'
@@ -76,6 +78,13 @@ export const router = createRouter({
           meta: { papeis: PAPEIS_DESPACHO },
         },
         {
+          // retorno do Gov.br: ?code&state (o redirect_uri do municipio aponta para ca)
+          path: 'govbr/callback',
+          name: 'govbr-callback',
+          component: () => import('@/views/GovBrCallback.vue'),
+          meta: { papeis: ['PREFEITO', 'MASTER'] as Papel[] },
+        },
+        {
           path: 'arrecadacao',
           name: 'arrecadacao',
           component: () => import('@/views/fiscal/ArrecadacaoCaixa.vue'),
@@ -92,6 +101,24 @@ export const router = createRouter({
           name: 'folha',
           component: () => import('@/views/fiscal/FolhaPagamento.vue'),
           meta: { papeis: PAPEIS_FISCAL },
+        },
+        {
+          path: 'almoxarifado',
+          name: 'almoxarifado',
+          component: () => import('@/views/Almoxarifado.vue'),
+          meta: { papeis: PAPEIS_ALMOX_LER },
+        },
+        {
+          path: 'patrimonio',
+          name: 'patrimonio',
+          component: () => import('@/views/Patrimonio.vue'),
+          meta: { papeis: PAPEIS_ALMOX_LER },
+        },
+        {
+          path: 'folha-por-servidor',
+          name: 'folha-servidores',
+          component: () => import('@/views/fiscal/FolhaServidores.vue'),
+          meta: { papeis: PAPEIS_FOLHA_SERVIDOR },
         },
         {
           path: 'licitacoes',

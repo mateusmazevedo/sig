@@ -110,7 +110,7 @@ async function copiar() {
 
     <button
       type="button"
-      class="mt-5 min-h-12 w-full rounded-xl bg-gradient-to-b from-primary to-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-md shadow-primary/25 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+      class="mt-5 min-h-12 w-full rounded-xl bg-primary hover:bg-primary-dark px-5 text-sm font-semibold text-primary-contrast shadow-primary/25 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
       :disabled="!anotei"
       @click="emit('concluir')"
     >

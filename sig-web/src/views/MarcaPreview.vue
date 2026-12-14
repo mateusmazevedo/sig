@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
               </span>
               <button
                 type="button"
-                class="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ring-slate-900/15 text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:ring-white/20 dark:hover:bg-white/10"
+                class="rounded-sm px-3 py-1 text-xs font-medium ring-1 ring-inset ring-slate-900/15 text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:ring-white/20 dark:hover:bg-white/10"
                 :aria-label="`Alternar tema deste tile (${tamanho === 'login' ? 'login' : 'topo'}, ${op.titulo})`"
                 @click="alternar(op.id, tamanho)"
               >

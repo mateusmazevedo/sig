@@ -15,7 +15,7 @@ import java.util.UUID;
  * Envio do lote autorizado a API de assinatura do Gov.br.
  *
  * CONTRATO PROVISORIO: o formato do corpo ({referencia, itens[{referencia, hash, algoritmo}]}) e a resposta
- * ({idLote}) devem ser ajustados a documentacao do integrador quando as credenciais chegarem.
+ * ({idLote, itens[{referencia, pkcs7}]}) devem ser ajustados a documentacao do integrador quando as credenciais chegarem.
  * Sem configuracao completa (OAuth + URL + cadeia ICP), nenhuma chamada sai.
  */
 @Component
@@ -33,7 +33,7 @@ public class GovBrAssinaturaHttpClient implements GovBrAssinaturaClient {
     }
 
     @Override
-    public String enviarLote(String subdominio, UUID loteId, List<ItemEnvio> itens, String accessToken) {
+    public ResultadoLote enviarLote(String subdominio, UUID loteId, List<ItemEnvio> itens, String accessToken) {
         if (!propriedades.assinaturaConfigurada()) {
             throw new GovBrNaoConfiguradoException(propriedades.motivoAssinaturaNaoConfigurada());
         }
@@ -57,8 +57,20 @@ public class GovBrAssinaturaHttpClient implements GovBrAssinaturaClient {
         if (resposta == null || resposta.idLote() == null || resposta.idLote().isBlank()) {
             throw new GovBrFalhaException("Resposta do Gov.br sem identificador do lote");
         }
-        return resposta.idLote();
+        List<ItemAssinado> assinados = new java.util.ArrayList<>();
+        for (RespostaItem i : resposta.itens() == null ? List.<RespostaItem>of() : resposta.itens()) {
+            if (i == null || i.referencia() == null || i.pkcs7() == null) continue;
+            try {
+                assinados.add(new ItemAssinado(i.referencia(), java.util.Base64.getDecoder().decode(i.pkcs7())));
+            } catch (IllegalArgumentException e) {
+                // pacote que nao e base64: o item fica sem pacote e vira FALHA na consolidacao
+            }
+        }
+        return new ResultadoLote(resposta.idLote(), assinados);
     }
 
-    record RespostaLote(@JsonProperty("idLote") String idLote) {}
+    /** pkcs7: DER do SignedData em base64. CONTRATO PROVISORIO, como o corpo do pedido. */
+    record RespostaItem(@JsonProperty("referencia") String referencia, @JsonProperty("pkcs7") String pkcs7) {}
+
+    record RespostaLote(@JsonProperty("idLote") String idLote, @JsonProperty("itens") List<RespostaItem> itens) {}
 }

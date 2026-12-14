@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import BotaoVoltar from '@/components/ui/BotaoVoltar.vue'
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import EstadoVazio from '@/components/ui/EstadoVazio.vue'
 import Paginacao from '@/components/ui/Paginacao.vue'
-import { listarProcessos } from '@/services/processoService'
+import { buscarAlertasPrazo, listarProcessos, type GrupoAlertaPrazo } from '@/services/processoService'
 import type { ProcessoResumo } from '@/types/api'
 import { formatarDataHora } from '@/utils/format'
 import { rotuloFluxo } from '@/utils/processo'
+import PontoStatus from '@/components/ui/PontoStatus.vue'
 
 /**
  * Processos em tramitacao do municipio, do prazo mais curto para o mais longo. Cada cartao abre o detalhe
@@ -15,12 +15,16 @@ import { rotuloFluxo } from '@/utils/processo'
  */
 const TAMANHO_PAGINA = 20
 
+const router = useRouter()
+const abrir = (id: string) => router.push({ name: 'processo', params: { id } })
 const itens = ref<ProcessoResumo[]>([])
 const pagina = ref(0)
 const totalPaginas = ref(0)
 const total = ref(0)
 const carregando = ref(true)
 const erro = ref(false)
+/** Alertas de prazo por mesa (vencidos e a vencer em 3 dias). Falha aqui nao derruba a lista. */
+const alertas = ref<GrupoAlertaPrazo[]>([])
 
 async function carregar() {
   carregando.value = true
@@ -43,7 +47,10 @@ function mudarPagina(nova: number) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-onMounted(carregar)
+onMounted(() => {
+  void carregar()
+  buscarAlertasPrazo(3).then((g) => (alertas.value = g)).catch(() => (alertas.value = []))
+})
 
 type Tom = 'critico' | 'atencao' | 'normal'
 
@@ -73,11 +80,19 @@ const semProcessos = computed(() => !carregando.value && !erro.value && itens.va
 
 <template>
   <div class="relative min-h-dvh overflow-x-clip">
-    <main class="relative mx-auto max-w-5xl px-4 pb-[calc(env(safe-area-inset-bottom)+3rem)] pt-8 sm:px-6 sm:pt-10 lg:px-8">
-      <BotaoVoltar />
+    <main class="relative w-full px-4 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-4 sm:px-6">
 
-      <p class="mt-6 rotulo-secao">Processos</p>
-      <h1 class="mt-3 titulo-pagina">Processos em tramitação</h1>
+      <p class="mt-4 rotulo-secao">Processos</p>
+      <h1 class="mt-1 titulo-pagina">Processos em tramitação</h1>
+      <section v-if="alertas.length" class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30" aria-label="Alertas de prazo">
+        <p class="rotulo-secao">Alertas de prazo · vencidos ou a vencer em 3 dias</p>
+        <ul class="mt-2 space-y-1 text-sm text-slate-800 dark:text-slate-200">
+          <li v-for="g in alertas" :key="g.mesa">
+            <span class="font-semibold">{{ g.mesa }}</span>: {{ g.total }} processo(s)<span v-if="g.vencidos" class="font-semibold text-red-700 dark:text-red-300">, {{ g.vencidos }} vencido(s)</span>
+          </li>
+        </ul>
+      </section>
+
       <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
         Do prazo mais curto para o mais longo. Abra um processo para ver por onde ele passou e em que mesa está agora.
       </p>
@@ -102,31 +117,26 @@ const semProcessos = computed(() => !carregando.value && !erro.value && itens.va
       <template v-else>
         <p class="mt-6 text-right text-sm text-slate-500 dark:text-slate-400">{{ total }} {{ total === 1 ? 'processo' : 'processos' }}</p>
 
-        <ul class="mt-3 space-y-3" aria-label="Lista de processos">
-          <li v-for="p in itens" :key="p.id">
-            <RouterLink
-              :to="{ name: 'processo', params: { id: p.id } }"
-              class="vidro group flex flex-col gap-3 rounded-2xl p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:hover:bg-slate-700"
-            >
-              <div class="min-w-0 flex-1">
-                <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Processo {{ p.numero }}
-                  <span class="rounded-md bg-slate-900/5 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-900 dark:text-slate-400">{{ rotuloFluxo(p.tipo) }}</span>
-                  <span v-if="p.prioridade === 'VIP'" class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">VIP</span>
-                </p>
-                <p class="mt-1 line-clamp-2 text-base text-slate-800 dark:text-slate-200">{{ p.assunto }}</p>
-                <p class="mt-1 truncate text-sm text-slate-500 dark:text-slate-400">
-                  {{ rotuloFluxo(p.statusAtual) }} · na mesa: {{ rotuloFluxo(p.mesaAtual) }}
-                </p>
-              </div>
-              <div class="flex shrink-0 items-center">
-                <span class="badge" :class="CLASSE_TOM[tomDoPrazo(p)]">
-                  {{ rotuloPrazo(p) }}
-                </span>
-              </div>
-            </RouterLink>
-          </li>
-        </ul>
+        <div class="mt-2 overflow-x-auto border border-slate-300 dark:border-slate-700">
+          <table class="tabela-fiscal tabela-texto" aria-label="Lista de processos">
+            <thead>
+              <tr><th>Número</th><th>Assunto</th><th>Tipo</th><th>Situação</th><th>Mesa</th><th>Prazo</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in itens" :key="p.id" class="cursor-pointer" @click="abrir(p.id)">
+                <td class="font-semibold">
+                  <RouterLink :to="{ name: 'processo', params: { id: p.id } }" class="font-mono text-xs text-slate-700 underline-offset-2 hover:underline dark:text-slate-300" @click.stop>{{ p.numero }}</RouterLink>
+                  <span v-if="p.prioridade === 'VIP'" class="ml-1.5 text-xs font-semibold uppercase tracking-wider text-primary">VIP</span>
+                </td>
+                <td class="max-w-md !whitespace-normal truncate">{{ p.assunto }}</td>
+                <td>{{ rotuloFluxo(p.tipo) }}</td>
+                <td><PontoStatus :tom="tomDoPrazo(p) === 'critico' ? 'travado' : 'andamento'" :texto="rotuloFluxo(p.statusAtual)" /></td>
+                <td>{{ rotuloFluxo(p.mesaAtual) }}</td>
+                <td><span class="badge" :class="CLASSE_TOM[tomDoPrazo(p)]">{{ rotuloPrazo(p) }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div v-if="totalPaginas > 1" class="mt-6">
           <Paginacao :pagina="pagina" :total-paginas="totalPaginas" :total="total" :tamanho="TAMANHO_PAGINA" :desabilitado="carregando" @mudar="mudarPagina" />
